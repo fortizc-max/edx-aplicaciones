@@ -39,6 +39,7 @@
   input,select{width:100%;min-width:0;background:#0b1322;color:var(--txt);border:1px solid var(--line);border-radius:7px;
        padding:9px 10px;font-size:15px;font-family:inherit}
   input:focus,select:focus{outline:none;border-color:var(--accent)}
+  input::placeholder{color:#4d5f7a;font-style:italic;font-size:13px;opacity:1}
   .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
   .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .g2 label.f,.g3 label.f{margin-top:6px}
@@ -81,7 +82,7 @@
 <body>
 <header>
   <h1>MUNIX · concordancia, referencias y mano dividida</h1>
-  <p>Calculadora de apoyo al capítulo «Cuantificación de unidades motoras» del libro <i>Electrodiagnóstico y Ultrasonido Neuromuscular</i>. <span style="opacity:.7">· versión 2026-11-28d</span> <span id="jsok" style="color:#ef6a6a">· cálculo NO activo (JavaScript no corrió)</span></p>
+  <p>Calculadora de apoyo al capítulo «Cuantificación de unidades motoras» del libro <i>Electrodiagnóstico y Ultrasonido Neuromuscular</i>. <span style="opacity:.7">· versión 2026-11-28e</span> <span id="jsok" style="color:#ef6a6a">· cálculo NO activo (JavaScript no corrió)</span></p>
   <div id="errbox" style="display:none;margin-top:8px;background:#3a1717;border:1px solid #ef6a6a;color:#ffd5d5;border-radius:8px;padding:8px 10px;font-size:13px"></div>
 </header>
 
@@ -106,16 +107,16 @@
      <select id="cLado"><option>derecho</option><option>izquierdo</option></select></div>
    </div>
    <label class="f">Edad (años; opcional, para comparar el promedio con Cao 2020)</label>
-   <input id="cEdad" inputmode="decimal" placeholder="p. ej. 58">
+   <input id="cEdad" inputmode="decimal" placeholder="años">
    <h3>MUNIX</h3>
    <div class="g2">
-    <div><label class="f">Registro 1</label><input id="cM1" inputmode="decimal" placeholder="180"></div>
-    <div><label class="f">Registro 2</label><input id="cM2" inputmode="decimal" placeholder="165"></div>
+    <div><label class="f">Registro 1</label><input id="cM1" inputmode="decimal" placeholder="escriba el valor"></div>
+    <div><label class="f">Registro 2</label><input id="cM2" inputmode="decimal" placeholder="escriba el valor"></div>
    </div>
    <h3>CMAP (amplitud, mV)</h3>
    <div class="g2">
-    <div><label class="f">Registro 1</label><input id="cC1" inputmode="decimal" placeholder="9,8"></div>
-    <div><label class="f">Registro 2</label><input id="cC2" inputmode="decimal" placeholder="9,5"></div>
+    <div><label class="f">Registro 1</label><input id="cC1" inputmode="decimal" placeholder="escriba el valor"></div>
+    <div><label class="f">Registro 2</label><input id="cC2" inputmode="decimal" placeholder="escriba el valor"></div>
    </div>
    <h3>MUSIX (µV; opcional)</h3>
    <div class="g2">
@@ -171,7 +172,7 @@
    <h2>Datos del paciente</h2>
    <div class="g2">
     <div><label class="f">Músculo</label><select id="rMus"></select></div>
-    <div><label class="f">Edad (años)</label><input id="rEdad" inputmode="decimal" placeholder="20 a 79"></div>
+    <div><label class="f">Edad (años)</label><input id="rEdad" inputmode="decimal" placeholder="años (20 a 79)"></div>
    </div>
    <div class="g3">
     <div><label class="f">MUNIX</label><input id="rMunix" inputmode="decimal"></div>
@@ -375,7 +376,7 @@ function calcConc(){
   const edad=num("cEdad");
   const msgs=[];let txt="";
   if(!(m1>0&&m2>0)){
-    $("cVerdict").innerHTML="Introduzca los dos valores de MUNIX."+(($("cM1").value||$("cM2").value)?`<br><span style="color:#f2c14e">Lectura de los campos — registro 1: ${crudo("cM1")}; registro 2: ${crudo("cM2")}. Si escribió un número y aquí no aparece como tal, envíe una captura.</span>`:"");$("cVerdict").className="verdict small";
+    $("cVerdict").innerHTML="Escriba los dos valores de MUNIX (registro 1 y registro 2) en los campos de arriba."+(($("cM1").value||$("cM2").value)?`<br><span style="color:#f2c14e">Lectura de los campos — registro 1: ${crudo("cM1")}; registro 2: ${crudo("cM2")}. Si escribió un número y aquí no aparece como tal, envíe una captura.</span>`:"");$("cVerdict").className="verdict small";
     $("cPlot").style.display="none";$("cRange").textContent="";$("cTab").innerHTML="";$("cMsgs").innerHTML="";$("cTxt").value="";return;
   }
   const cov=covPar(m1,m2),mean=(m1+m2)/2,ok=cov<20;
