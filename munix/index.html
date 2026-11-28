@@ -81,7 +81,8 @@
 <body>
 <header>
   <h1>MUNIX · concordancia, referencias y mano dividida</h1>
-  <p>Calculadora de apoyo al capítulo «Cuantificación de unidades motoras» del libro <i>Electrodiagnóstico y Ultrasonido Neuromuscular</i>. <span style="opacity:.7">· versión 2026-11-28b</span></p>
+  <p>Calculadora de apoyo al capítulo «Cuantificación de unidades motoras» del libro <i>Electrodiagnóstico y Ultrasonido Neuromuscular</i>. <span style="opacity:.7">· versión 2026-11-28c</span> <span id="jsok" style="color:#ef6a6a">· cálculo NO activo (JavaScript no corrió)</span></p>
+  <div id="errbox" style="display:none;margin-top:8px;background:#3a1717;border:1px solid #ef6a6a;color:#ffd5d5;border-radius:8px;padding:8px 10px;font-size:13px"></div>
 </header>
 
 <div class="wrap">
@@ -283,6 +284,9 @@
 
 <footer>Material de apoyo a la interpretación clínica. No sustituye el juicio del especialista ni los valores de referencia propios de cada laboratorio. Referencias: Neuwirth C y cols., PLoS One 2016;11:e0153948 · Neuwirth C y cols., Clin Neurophysiol 2018;129:1756–1762 · Cao B y cols., Muscle Nerve 2020;61:657–661 · Delmont E y cols., Clin Neurophysiol 2020;131:2209–2215 · Corcia P y cols., J Neurol Neurosurg Psychiatry 2021;92:1126–1130 · Jin X y cols., BMC Musculoskelet Disord 2014;15:349 · Zoccolella S y cols., Neurol Sci 2024;45:4863–4870 · Pavey N y cols., Clin Neurophysiol Pract 2022;7:16–20.</footer>
 
+<script>
+window.onerror=function(m,u,l,c){var b=document.getElementById("errbox");if(b){b.style.display="block";b.textContent="Error: "+m+" (línea "+l+":"+c+"). Envíe una captura de esta franja.";}};
+</script>
 <script>
 "use strict";
 // ---------- utilidades ----------
@@ -507,6 +511,7 @@ document.querySelectorAll("button.go").forEach(b=>b.addEventListener("click",()=
 }));
 document.querySelectorAll("input,select").forEach(e=>e.addEventListener("change",()=>{calcConc();calcRef();calcSeg();calcSplit();}));
 calcConc();calcRef();calcSeg();calcSplit();
+{const j=$("jsok");j.textContent="· cálculo activo ✓";j.style.color="#5ec5a0";}
 </script>
 </body>
 </html>
