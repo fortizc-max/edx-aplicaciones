@@ -33,14 +33,14 @@
   .tabs button.on{background:var(--accent);color:#06203b;border-color:var(--accent)}
   .tab{display:none}.tab.on{display:block}
   .row{display:flex;gap:16px;flex-wrap:wrap}
-  .col{flex:1 1 320px;min-width:0}
+  .col{flex:1 1 320px;min-width:0;max-width:100%}
   .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 14px;margin-bottom:14px}
   label.f{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
-  input,select{width:100%;background:#0b1322;color:var(--txt);border:1px solid var(--line);border-radius:7px;
+  input,select{width:100%;min-width:0;background:#0b1322;color:var(--txt);border:1px solid var(--line);border-radius:7px;
        padding:9px 10px;font-size:15px;font-family:inherit}
   input:focus,select:focus{outline:none;border-color:var(--accent)}
-  .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .g2 label.f,.g3 label.f{margin-top:6px}
   table{width:100%;border-collapse:collapse;font-size:13px}
   th,td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -71,8 +71,11 @@
   details{margin-top:8px}
   summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:600}
   ul{margin:6px 0;padding-left:20px}li{margin:3px 0;font-size:13.5px}
+  button.go{display:block;width:100%;margin-top:14px;border:1px solid var(--accent);background:var(--accent);color:#06203b;
+        font-weight:700;border-radius:9px;padding:12px;font-size:15px;cursor:pointer}
   footer{max-width:1080px;margin:18px auto 0;padding:0 16px;font-size:11px;color:var(--muted);font-style:italic}
-  @media (max-width:420px){.g3{grid-template-columns:1fr 1fr}}
+  @media (max-width:420px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:12px}.panel{padding:12px}}
+  html,body{overflow-x:hidden}
 </style>
 </head>
 <body>
@@ -118,19 +121,12 @@
     <div><label class="f">Registro 1</label><input id="cS1" inputmode="decimal"></div>
     <div><label class="f">Registro 2</label><input id="cS2" inputmode="decimal"></div>
    </div>
-  </div>
-  <div class="panel">
-   <h2>Fórmula</h2>
-   <div class="formula">COV (%) = 100·√2 · |x₁ − x₂| / (x₁ + x₂) ≈ 141,4 · |x₁ − x₂| / (x₁ + x₂)</div>
-   <p class="small">Es el coeficiente de variación del par (100 · DE / media) con la desviación estándar <b>muestral</b> (divisor n − 1): con dos valores, DE = |x₁ − x₂| / √2. Criterio de concordancia de la certificación ENCALS: <b>COV &lt; 20 %</b> en cada par (Neuwirth 2018), equivalente a que el valor menor sea al menos el <b>75,2 %</b> del mayor, o a una diferencia porcentual simétrica &lt; 28,3 %.</p>
-   <details><summary>¿Por qué √2 y no 2?</summary>
-    <p class="small">La diferencia porcentual simétrica (VAR o D<sub>sim</sub>) es 100 · |x₁ − x₂| / media. Con la DE muestral, VAR / COV = √2 ≈ 1,414; con divisor n, sería 2. En la tabla 2 de Neuwirth 2016, el cociente VAR/COV de los seis músculos está entre 1,405 y 1,419: ese estudio usó la DE muestral. El artículo de certificación de 2018 no declara el divisor; se asume el mismo.</p>
-   </details>
+   <button class="go" data-go="cRes">Ver resultado ↓</button>
   </div>
  </div>
 
  <div class="col">
-  <div class="panel">
+  <div class="panel" id="cRes">
    <h2>Resultado</h2>
    <div id="cVerdict" class="verdict small">Introduzca los dos valores de MUNIX.</div>
    <svg id="cPlot" viewBox="0 0 600 120" preserveAspectRatio="none" style="display:none"></svg>
@@ -153,6 +149,14 @@
     <li>No aplique a esta comparación los límites de seguimiento entre visitas (pestaña 3): miden otra cosa.</li>
     <li>En 150 sanos con este mismo diseño (Cao 2020, tabla S1), el COV medio del MUNIX fue del 5,7 al 8,1 % según el músculo, pero algunos pares llegaron al 21–24 %: el criterio del 20 % deja fuera a pocos sanos, no a ninguno.</li>
    </ul>
+  <div class="panel">
+   <h2>Fórmula</h2>
+   <div class="formula">COV (%) = 100·√2 · |x₁ − x₂| / (x₁ + x₂) ≈ 141,4 · |x₁ − x₂| / (x₁ + x₂)</div>
+   <p class="small">Es el coeficiente de variación del par (100 · DE / media) con la desviación estándar <b>muestral</b> (divisor n − 1): con dos valores, DE = |x₁ − x₂| / √2. Criterio de concordancia de la certificación ENCALS: <b>COV &lt; 20 %</b> en cada par (Neuwirth 2018), equivalente a que el valor menor sea al menos el <b>75,2 %</b> del mayor, o a una diferencia porcentual simétrica &lt; 28,3 %.</p>
+   <details><summary>¿Por qué √2 y no 2?</summary>
+    <p class="small">La diferencia porcentual simétrica (VAR o D<sub>sim</sub>) es 100 · |x₁ − x₂| / media. Con la DE muestral, VAR / COV = √2 ≈ 1,414; con divisor n, sería 2. En la tabla 2 de Neuwirth 2016, el cociente VAR/COV de los seis músculos está entre 1,405 y 1,419: ese estudio usó la DE muestral. El artículo de certificación de 2018 no declara el divisor; se asume el mismo.</p>
+   </details>
+  </div>
   </div>
  </div>
 </div>
@@ -174,7 +178,17 @@
     <div><label class="f">CMAP (mV)</label><input id="rCmap" inputmode="decimal"></div>
    </div>
    <p class="small" style="margin-top:8px">Si tiene dos registros, use su promedio (pestaña 1).</p>
+   <button class="go" data-go="rRes">Ver resultado ↓</button>
   </div>
+ </div>
+ <div class="col">
+  <div class="panel" id="rRes">
+   <h2>Comparación</h2>
+   <div id="rOut" class="small">Elija el músculo, la edad y al menos un valor.</div>
+  </div>
+  <div class="panel">
+   <h2>Tabla de referencia del músculo</h2>
+   <div class="tblwrap"><table id="rTab"></table></div>
   <div class="panel">
    <h2>Sobre la referencia</h2>
    <ul>
@@ -185,15 +199,6 @@
     <li>Población china de un solo centro. Para el lado izquierdo o para otros músculos, la referencia es solo orientativa.</li>
    </ul>
   </div>
- </div>
- <div class="col">
-  <div class="panel">
-   <h2>Comparación</h2>
-   <div id="rOut" class="small">Elija el músculo, la edad y al menos un valor.</div>
-  </div>
-  <div class="panel">
-   <h2>Tabla de referencia del músculo</h2>
-   <div class="tblwrap"><table id="rTab"></table></div>
   </div>
  </div>
 </div>
@@ -211,7 +216,13 @@
     <div><label class="f">Control</label><input id="sV2" inputmode="decimal"></div>
    </div>
    <p class="small" style="margin-top:8px">Para las sumas, introduzca la suma de los MUNIX de los músculos indicados.</p>
+   <button class="go" data-go="sRes">Ver resultado ↓</button>
   </div>
+ </div>
+ <div class="col">
+  <div class="panel" id="sRes">
+   <h2>Resultado</h2>
+   <div id="sOut" class="small">Introduzca los dos valores.</div>
   <div class="panel">
    <h2>Sobre los límites</h2>
    <ul>
@@ -221,11 +232,6 @@
     <li>No son criterios para dos registros de la misma sesión (pestaña 1) ni se calcularon para promedios de tres adquisiciones.</li>
    </ul>
   </div>
- </div>
- <div class="col">
-  <div class="panel">
-   <h2>Resultado</h2>
-   <div id="sOut" class="small">Introduzca los dos valores.</div>
   </div>
  </div>
 </div>
@@ -253,7 +259,14 @@
     <div><label class="f">Abductor pollicis brevis</label><input id="hMAPB" inputmode="decimal"></div>
     <div><label class="f">Abductor digiti minimi</label><input id="hMADM" inputmode="decimal"></div>
    </div>
+   <button class="go" data-go="hRes">Ver resultado ↓</button>
   </div>
+ </div>
+ <div class="col">
+  <div class="panel" id="hRes">
+   <h2>Índices</h2>
+   <div class="tblwrap"><table id="hTab"></table></div>
+   <div id="hMsgs"></div>
   <div class="panel">
    <h2>Lectura</h2>
    <ul>
@@ -262,12 +275,6 @@
     <li>Son índices de rendimiento moderado y complementario: no diagnostican la ELA por sí solos. Requieren CMAP obtenidos con buena técnica y temperatura adecuada.</li>
    </ul>
   </div>
- </div>
- <div class="col">
-  <div class="panel">
-   <h2>Índices</h2>
-   <div class="tblwrap"><table id="hTab"></table></div>
-   <div id="hMsgs"></div>
   </div>
  </div>
 </div>
@@ -493,6 +500,12 @@ function calcSplit(){
 }
 ["hAPB","hFDI","hADM","hFPL","hBB","hTB","hMAPB","hMADM"].forEach(id=>$(id).addEventListener("input",calcSplit));
 
+document.querySelectorAll("button.go").forEach(b=>b.addEventListener("click",()=>{
+  if(document.activeElement)document.activeElement.blur();
+  calcConc();calcRef();calcSeg();calcSplit();
+  const t=$(b.dataset.go);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});
+}));
+document.querySelectorAll("input,select").forEach(e=>e.addEventListener("change",()=>{calcConc();calcRef();calcSeg();calcSplit();}));
 calcConc();calcRef();calcSeg();calcSplit();
 </script>
 </body>
