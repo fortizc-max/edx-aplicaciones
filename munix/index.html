@@ -81,7 +81,7 @@
 <body>
 <header>
   <h1>MUNIX · concordancia, referencias y mano dividida</h1>
-  <p>Calculadora de apoyo al capítulo «Cuantificación de unidades motoras» del libro <i>Electrodiagnóstico y Ultrasonido Neuromuscular</i>. <span style="opacity:.7">· versión 2026-11-28c</span> <span id="jsok" style="color:#ef6a6a">· cálculo NO activo (JavaScript no corrió)</span></p>
+  <p>Calculadora de apoyo al capítulo «Cuantificación de unidades motoras» del libro <i>Electrodiagnóstico y Ultrasonido Neuromuscular</i>. <span style="opacity:.7">· versión 2026-11-28d</span> <span id="jsok" style="color:#ef6a6a">· cálculo NO activo (JavaScript no corrió)</span></p>
   <div id="errbox" style="display:none;margin-top:8px;background:#3a1717;border:1px solid #ef6a6a;color:#ffd5d5;border-radius:8px;padding:8px 10px;font-size:13px"></div>
 </header>
 
@@ -291,7 +291,14 @@ window.onerror=function(m,u,l,c){var b=document.getElementById("errbox");if(b){b
 "use strict";
 // ---------- utilidades ----------
 const $=id=>document.getElementById(id);
-function num(id){const v=($(id).value||"").trim().replace(",",".");if(v==="")return NaN;const x=parseFloat(v);return isFinite(x)?x:NaN;}
+function num(id){
+  // acepta coma o punto decimal, quita espacios y caracteres invisibles (teclados móviles)
+  let v=String($(id).value||"").normalize("NFKC").replace(/[^0-9.,\-]/g,"");
+  if(v==="")return NaN;
+  const lc=Math.max(v.lastIndexOf(","),v.lastIndexOf("."));
+  if(lc>=0){v=v.slice(0,lc).replace(/[.,]/g,"")+"."+v.slice(lc+1);}
+  const x=parseFloat(v);return isFinite(x)?x:NaN;}
+function crudo(id){const v=String($(id).value||"");return v===""?"(vacío)":"«"+v+"» ["+Array.from(v).map(c=>c.charCodeAt(0).toString(16)).join(" ")+"]";}
 function f(x,d=1){if(!isFinite(x))return "—";return x.toLocaleString("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});}
 function covPar(a,b){return 100*Math.SQRT2*Math.abs(a-b)/(a+b);}
 function dsim(a,b){return 100*Math.abs(a-b)/((a+b)/2);}
@@ -368,7 +375,7 @@ function calcConc(){
   const edad=num("cEdad");
   const msgs=[];let txt="";
   if(!(m1>0&&m2>0)){
-    $("cVerdict").innerHTML="Introduzca los dos valores de MUNIX.";$("cVerdict").className="verdict small";
+    $("cVerdict").innerHTML="Introduzca los dos valores de MUNIX."+(($("cM1").value||$("cM2").value)?`<br><span style="color:#f2c14e">Lectura de los campos — registro 1: ${crudo("cM1")}; registro 2: ${crudo("cM2")}. Si escribió un número y aquí no aparece como tal, envíe una captura.</span>`:"");$("cVerdict").className="verdict small";
     $("cPlot").style.display="none";$("cRange").textContent="";$("cTab").innerHTML="";$("cMsgs").innerHTML="";$("cTxt").value="";return;
   }
   const cov=covPar(m1,m2),mean=(m1+m2)/2,ok=cov<20;
