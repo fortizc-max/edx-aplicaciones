@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MUNIX · concordancia, referencias y mano dividida</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MUNIX">
+<meta name="theme-color" content="#0e1622">
+<style>
+  :root{
+    --bg:#0e1726;--card:#16233a;--line:#2a3a59;--txt:#e8eef7;--muted:#9fb2cc;
+    --accent:#3aa0ff;--accent2:#ff9d4d;--green:#5ec5a0;--bad:#ef6a6a;--warn:#f2c14e;
+    --plotbg:#0b1322;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);line-height:1.45;padding:0 0 50px;
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  header{background:linear-gradient(180deg,#0b3d5c,#0e2842);padding:18px 16px 15px;border-bottom:1px solid var(--line)}
+  header h1{margin:0;font-size:19px}
+  header p{margin:5px 0 0;font-size:12px;color:var(--muted)}
+  .wrap{max-width:1080px;margin:0 auto;padding:16px}
+  h2{margin:0 0 8px;font-size:16px}
+  h3{margin:14px 0 6px;font-size:14px;color:var(--accent)}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .tabs button{flex:1 1 160px;border:1px solid var(--line);background:var(--card);color:var(--txt);
+       font-weight:600;padding:10px 8px;border-radius:8px;cursor:pointer;font-size:13px}
+  .tabs button.on{background:var(--accent);color:#06203b;border-color:var(--accent)}
+  .tab{display:none}.tab.on{display:block}
+  .row{display:flex;gap:16px;flex-wrap:wrap}
+  .col{flex:1 1 320px;min-width:0}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 14px;margin-bottom:14px}
+  label.f{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
+  input,select{width:100%;background:#0b1322;color:var(--txt);border:1px solid var(--line);border-radius:7px;
+       padding:9px 10px;font-size:15px;font-family:inherit}
+  input:focus,select:focus{outline:none;border-color:var(--accent)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .g2 label.f,.g3 label.f{margin-top:6px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-weight:600;font-size:12px}
+  td.num{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .tblwrap{overflow-x:auto}
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700}
+  .ok{background:#10331f;color:var(--green);border:1px solid var(--green)}
+  .bad{background:#3a1717;color:var(--bad);border:1px solid var(--bad)}
+  .warnb{background:#3a3014;color:var(--warn);border:1px solid var(--warn)}
+  .neutral{background:#13203a;color:var(--muted);border:1px solid var(--line)}
+  .verdict{font-size:15px;margin:10px 0 4px}
+  .verdict b{font-size:20px;color:var(--accent)}
+  .narr{background:#13203a;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;
+        padding:10px 12px;margin:10px 0 0;font-size:13.5px;color:#eaf1fb}
+  .narr.w{border-left-color:var(--warn)}
+  .narr.b{border-left-color:var(--bad)}
+  .narr.g{border-left-color:var(--green)}
+  .formula{font-family:ui-monospace,Menlo,Consolas,monospace;background:#0b1322;border:1px solid var(--line);
+        border-radius:7px;padding:8px 10px;font-size:13.5px;margin:6px 0;overflow-x:auto}
+  textarea{width:100%;min-height:96px;background:#0b1322;color:var(--txt);border:1px solid var(--line);
+        border-radius:7px;padding:9px 10px;font-size:13.5px;font-family:inherit;resize:vertical}
+  button.copy{margin-top:6px;border:1px solid var(--green);background:var(--green);color:#06200f;font-weight:700;
+        border-radius:7px;padding:8px 14px;cursor:pointer;font-size:13px}
+  svg{width:100%;display:block;background:var(--plotbg);border:1px solid var(--line);border-radius:8px;margin-top:8px}
+  .small{font-size:12px;color:var(--muted)}
+  details{margin-top:8px}
+  summary{cursor:pointer;color:var(--accent);font-size:13px;font-weight:600}
+  ul{margin:6px 0;padding-left:20px}li{margin:3px 0;font-size:13.5px}
+  footer{max-width:1080px;margin:18px auto 0;padding:0 16px;font-size:11px;color:var(--muted);font-style:italic}
+  @media (max-width:420px){.g3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>MUNIX · concordancia, referencias y mano dividida</h1>
+  <p>Calculadora de apoyo al capítulo «Cuantificación de unidades motoras» del libro <i>Electrodiagnóstico y Ultrasonido Neuromuscular</i>.</p>
+</header>
+
+<div class="wrap">
+<div class="tabs" id="tabs">
+  <button data-t="conc" class="on">1 · Dos registros en la misma sesión</button>
+  <button data-t="ref">2 · Valores de referencia (Cao 2020)</button>
+  <button data-t="seg">3 · Seguimiento entre visitas</button>
+  <button data-t="split">4 · Mano dividida</button>
+</div>
+
+<!-- ============ 1. CONCORDANCIA ============ -->
+<section class="tab on" id="t-conc">
+<div class="row">
+ <div class="col">
+  <div class="panel">
+   <h2>Datos de los dos registros</h2>
+   <div class="g2">
+    <div><label class="f">Músculo</label>
+     <select id="cMus"></select></div>
+    <div><label class="f">Lado</label>
+     <select id="cLado"><option>derecho</option><option>izquierdo</option></select></div>
+   </div>
+   <label class="f">Edad (años; opcional, para comparar el promedio con Cao 2020)</label>
+   <input id="cEdad" inputmode="decimal" placeholder="p. ej. 58">
+   <h3>MUNIX</h3>
+   <div class="g2">
+    <div><label class="f">Registro 1</label><input id="cM1" inputmode="decimal" placeholder="180"></div>
+    <div><label class="f">Registro 2</label><input id="cM2" inputmode="decimal" placeholder="165"></div>
+   </div>
+   <h3>CMAP (amplitud, mV)</h3>
+   <div class="g2">
+    <div><label class="f">Registro 1</label><input id="cC1" inputmode="decimal" placeholder="9,8"></div>
+    <div><label class="f">Registro 2</label><input id="cC2" inputmode="decimal" placeholder="9,5"></div>
+   </div>
+   <h3>MUSIX (µV; opcional)</h3>
+   <div class="g2">
+    <div><label class="f">Registro 1</label><input id="cS1" inputmode="decimal"></div>
+    <div><label class="f">Registro 2</label><input id="cS2" inputmode="decimal"></div>
+   </div>
+  </div>
+  <div class="panel">
+   <h2>Fórmula</h2>
+   <div class="formula">COV (%) = 100·√2 · |x₁ − x₂| / (x₁ + x₂) ≈ 141,4 · |x₁ − x₂| / (x₁ + x₂)</div>
+   <p class="small">Es el coeficiente de variación del par (100 · DE / media) con la desviación estándar <b>muestral</b> (divisor n − 1): con dos valores, DE = |x₁ − x₂| / √2. Criterio de concordancia de la certificación ENCALS: <b>COV &lt; 20 %</b> en cada par (Neuwirth 2018), equivalente a que el valor menor sea al menos el <b>75,2 %</b> del mayor, o a una diferencia porcentual simétrica &lt; 28,3 %.</p>
+   <details><summary>¿Por qué √2 y no 2?</summary>
+    <p class="small">La diferencia porcentual simétrica (VAR o D<sub>sim</sub>) es 100 · |x₁ − x₂| / media. Con la DE muestral, VAR / COV = √2 ≈ 1,414; con divisor n, sería 2. En la tabla 2 de Neuwirth 2016, el cociente VAR/COV de los seis músculos está entre 1,405 y 1,419: ese estudio usó la DE muestral. El artículo de certificación de 2018 no declara el divisor; se asume el mismo.</p>
+   </details>
+  </div>
+ </div>
+
+ <div class="col">
+  <div class="panel">
+   <h2>Resultado</h2>
+   <div id="cVerdict" class="verdict small">Introduzca los dos valores de MUNIX.</div>
+   <svg id="cPlot" viewBox="0 0 600 120" preserveAspectRatio="none" style="display:none"></svg>
+   <div id="cRange" class="small" style="margin-top:6px"></div>
+   <div class="tblwrap" style="margin-top:10px"><table id="cTab"></table></div>
+   <div id="cMsgs"></div>
+  </div>
+  <div class="panel">
+   <h2>Texto para el informe</h2>
+   <p class="small">Se informan los dos registros, su promedio y el COV del par.</p>
+   <textarea id="cTxt" readonly></textarea>
+   <button class="copy" id="cCopy">Copiar</button>
+  </div>
+  <div class="panel">
+   <h2>Condiciones para que el criterio sea válido</h2>
+   <ul>
+    <li><b>Registros independientes:</b> retire y recoloque los electrodos (sin marcas), optimice de nuevo el CMAP y registre una nueva serie de SIP. El protocolo de certificación pedía al menos 30 minutos entre ambos; repetir de inmediato sin mover el electrodo produce concordancias artificialmente altas.</li>
+    <li>El umbral del 20 % se fijó en <b>voluntarios sanos</b>; en pacientes la variabilidad es mayor. Superarlo obliga a revisar la técnica, pero no prueba por sí solo un error de adquisición.</li>
+    <li>Ante una discordancia, revise <b>primero el CMAP</b> (posición del electrodo activo, estímulo supramáximo, contaminación por músculos vecinos) y <b>después los SIP</b> (número, duración, distribución de fuerzas). Una tercera adquisición solo por una razón técnica documentada; no elija después los dos valores más cercanos.</li>
+    <li>No aplique a esta comparación los límites de seguimiento entre visitas (pestaña 3): miden otra cosa.</li>
+    <li>En 150 sanos con este mismo diseño (Cao 2020, tabla S1), el COV medio del MUNIX fue del 5,7 al 8,1 % según el músculo, pero algunos pares llegaron al 21–24 %: el criterio del 20 % deja fuera a pocos sanos, no a ninguno.</li>
+   </ul>
+  </div>
+ </div>
+</div>
+</section>
+
+<!-- ============ 2. REFERENCIAS ============ -->
+<section class="tab" id="t-ref">
+<div class="row">
+ <div class="col">
+  <div class="panel">
+   <h2>Datos del paciente</h2>
+   <div class="g2">
+    <div><label class="f">Músculo</label><select id="rMus"></select></div>
+    <div><label class="f">Edad (años)</label><input id="rEdad" inputmode="decimal" placeholder="20 a 79"></div>
+   </div>
+   <div class="g3">
+    <div><label class="f">MUNIX</label><input id="rMunix" inputmode="decimal"></div>
+    <div><label class="f">MUSIX (µV)</label><input id="rMusix" inputmode="decimal"></div>
+    <div><label class="f">CMAP (mV)</label><input id="rCmap" inputmode="decimal"></div>
+   </div>
+   <p class="small" style="margin-top:8px">Si tiene dos registros, use su promedio (pestaña 1).</p>
+  </div>
+  <div class="panel">
+   <h2>Sobre la referencia</h2>
+   <ul>
+    <li>Cao B y cols., <i>Muscle Nerve</i> 2020;61:657–661, tabla 1. 150 adultos sanos (76 varones, 74 mujeres) de 20 a 79 años, 25 por década; lado <b>derecho</b>; equipo Nicolet EDx, discos de 15 mm, ≥ 20 épocas de SIP de 500 ms; cada valor es el promedio de dos registros del mismo día.</li>
+    <li>Sin diferencias entre sexos. El MUNIX disminuye con la edad (sobre todo después de los 60 años); el MUSIX solo aumenta con la edad en el abductor digiti minimi.</li>
+    <li>El MUNIX no sigue una distribución normal en cuatro de los cinco músculos (sí en el biceps brachii) y cada década tiene solo 25 sujetos: el puntaje z y el límite media − 2 DE son aproximaciones. Se muestra también el rango observado.</li>
+    <li>Erratas de la tabla publicada: en el biceps brachii, las décadas de 60–69 y 70–79 tienen cifras de MUNIX casi idénticas (153,4 ± 41,3 y 153,5 ± 41,3, con el mismo rango); el rango del MUSIX del biceps de 20–29 años está mal impreso (no se muestra); en el abductor digiti minimi, los rangos del CMAP de 60–69 y 70–79 son idénticos.</li>
+    <li>Población china de un solo centro. Para el lado izquierdo o para otros músculos, la referencia es solo orientativa.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="col">
+  <div class="panel">
+   <h2>Comparación</h2>
+   <div id="rOut" class="small">Elija el músculo, la edad y al menos un valor.</div>
+  </div>
+  <div class="panel">
+   <h2>Tabla de referencia del músculo</h2>
+   <div class="tblwrap"><table id="rTab"></table></div>
+  </div>
+ </div>
+</div>
+</section>
+
+<!-- ============ 3. SEGUIMIENTO ============ -->
+<section class="tab" id="t-seg">
+<div class="row">
+ <div class="col">
+  <div class="panel">
+   <h2>Dos evaluaciones separadas en el tiempo</h2>
+   <label class="f">Medición</label><select id="sMed"></select>
+   <div class="g2">
+    <div><label class="f">Visita inicial</label><input id="sV1" inputmode="decimal"></div>
+    <div><label class="f">Control</label><input id="sV2" inputmode="decimal"></div>
+   </div>
+   <p class="small" style="margin-top:8px">Para las sumas, introduzca la suma de los MUNIX de los músculos indicados.</p>
+  </div>
+  <div class="panel">
+   <h2>Sobre los límites</h2>
+   <ul>
+    <li>Delmont E y cols., 2020: 118 sujetos sanos examinados dos veces con 90 a 360 días de intervalo en 11 centros, por el mismo examinador. Límite = percentil 95 de la diferencia porcentual simétrica con examinadores experimentados.</li>
+    <li>Los autores proponen que una variación de la <b>suma</b> de MUNIX de al menos el 20 % indica un cambio de la inervación; ese 20 % no se aplica a un músculo aislado, cuyos límites son mucho más amplios.</li>
+    <li>Superar el límite indica que el cambio excede la variabilidad esperada en sujetos sanos; atribuirlo a pérdida de unidades motoras exige revisar la calidad de ambos registros, la tendencia en controles sucesivos y la clínica.</li>
+    <li>No son criterios para dos registros de la misma sesión (pestaña 1) ni se calcularon para promedios de tres adquisiciones.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="col">
+  <div class="panel">
+   <h2>Resultado</h2>
+   <div id="sOut" class="small">Introduzca los dos valores.</div>
+  </div>
+ </div>
+</div>
+</section>
+
+<!-- ============ 4. MANO DIVIDIDA ============ -->
+<section class="tab" id="t-split">
+<div class="row">
+ <div class="col">
+  <div class="panel">
+   <h2>Amplitudes del CMAP (mV)</h2>
+   <div class="g3">
+    <div><label class="f">Abductor pollicis brevis</label><input id="hAPB" inputmode="decimal"></div>
+    <div><label class="f">Interosseus dorsalis primus</label><input id="hFDI" inputmode="decimal"></div>
+    <div><label class="f">Abductor digiti minimi</label><input id="hADM" inputmode="decimal"></div>
+   </div>
+   <h3>Opcionales</h3>
+   <div class="g3">
+    <div><label class="f">Flexor pollicis longus (mediano, codo)</label><input id="hFPL" inputmode="decimal"></div>
+    <div><label class="f">Biceps brachii</label><input id="hBB" inputmode="decimal"></div>
+    <div><label class="f">Triceps brachii</label><input id="hTB" inputmode="decimal"></div>
+   </div>
+   <h3>MUNIX (opcional, descriptivo)</h3>
+   <div class="g2">
+    <div><label class="f">Abductor pollicis brevis</label><input id="hMAPB" inputmode="decimal"></div>
+    <div><label class="f">Abductor digiti minimi</label><input id="hMADM" inputmode="decimal"></div>
+   </div>
+  </div>
+  <div class="panel">
+   <h2>Lectura</h2>
+   <ul>
+    <li>En la ELA, el abductor pollicis brevis y el interosseus dorsalis primus (cara lateral de la mano) se afectan más que el abductor digiti minimi: los índices bajan.</li>
+    <li>En la atrofia muscular espinal, el patrón puede invertirse (mano dividida invertida): el abductor digiti minimi está más afectado.</li>
+    <li>Son índices de rendimiento moderado y complementario: no diagnostican la ELA por sí solos. Requieren CMAP obtenidos con buena técnica y temperatura adecuada.</li>
+   </ul>
+  </div>
+ </div>
+ <div class="col">
+  <div class="panel">
+   <h2>Índices</h2>
+   <div class="tblwrap"><table id="hTab"></table></div>
+   <div id="hMsgs"></div>
+  </div>
+ </div>
+</div>
+</section>
+</div>
+
+<footer>Material de apoyo a la interpretación clínica. No sustituye el juicio del especialista ni los valores de referencia propios de cada laboratorio. Referencias: Neuwirth C y cols., PLoS One 2016;11:e0153948 · Neuwirth C y cols., Clin Neurophysiol 2018;129:1756–1762 · Cao B y cols., Muscle Nerve 2020;61:657–661 · Delmont E y cols., Clin Neurophysiol 2020;131:2209–2215 · Corcia P y cols., J Neurol Neurosurg Psychiatry 2021;92:1126–1130 · Jin X y cols., BMC Musculoskelet Disord 2014;15:349 · Zoccolella S y cols., Neurol Sci 2024;45:4863–4870 · Pavey N y cols., Clin Neurophysiol Pract 2022;7:16–20.</footer>
+
+<script>
+"use strict";
+// ---------- utilidades ----------
+const $=id=>document.getElementById(id);
+function num(id){const v=($(id).value||"").trim().replace(",",".");if(v==="")return NaN;const x=parseFloat(v);return isFinite(x)?x:NaN;}
+function f(x,d=1){if(!isFinite(x))return "—";return x.toLocaleString("es-CO",{minimumFractionDigits:d,maximumFractionDigits:d});}
+function covPar(a,b){return 100*Math.SQRT2*Math.abs(a-b)/(a+b);}
+function dsim(a,b){return 100*Math.abs(a-b)/((a+b)/2);}
+const K=(1-0.2/Math.SQRT2)/(1+0.2/Math.SQRT2); // 0,7522
+
+// ---------- pestañas ----------
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.id==="t-"+b.dataset.t));
+}));
+
+// ---------- datos de Cao 2020, tabla 1 ----------
+// [media, DE, min, max] por década: 20–29, 30–39, 40–49, 50–59, 60–69, 70–79; "all" = global
+const CAO={
+ APB:{nombre:"abductor pollicis brevis",
+  CMAP:{all:[11.4,3.0,5.5,19.0],g:[[12.2,3.0,6.1,19.0],[13.2,2.9,9.1,19.0],[12.8,2.3,8.0,19.0],[11.0,2.0,7.6,14.6],[10.6,2.3,5.5,15.5],[8.6,3.1,5.6,18.4]]},
+  MUNIX:{all:[191.0,43.6,88.0,338],g:[[197.9,32.9,93.5,251.5],[208.9,27.5,149.0,279.5],[197.6,54.4,121.5,338],[196.9,48.3,118.5,321.5],[192.5,26.5,140.5,265.5],[152.2,43.9,88.0,249.5]]},
+  MUSIX:{all:[60.4,12.5,30.1,101.4],g:[[61.7,10.8,39.9,78.3],[63.2,11.6,48.3,98.7],[66.9,11.9,46.8,94.7],[57.9,14.9,36.1,101.4],[55.2,10.7,34.5,81.9],[57.3,11.9,30.1,77.5]]}},
+ ADM:{nombre:"abductor digiti minimi",
+  CMAP:{all:[10.3,2.1,6.2,15.0],g:[[10.4,1.9,7.5,14.2],[11.6,1.7,7.3,14.9],[11.3,1.9,6.6,12.2],[9.4,1.7,6.6,14.7],[10.4,2.5,6.2,10.6],[8.5,1.4,6.2,10.6]]},
+  MUNIX:{all:[179.1,38.8,91.0,247.0],g:[[201.6,22.6,142.5,246.0],[187.8,31.0,135.5,246.5],[188.0,37.8,105.5,240.0],[166.2,39.1,98.5,226.5],[175.9,34.3,117.0,236.0],[135.4,31.3,91.0,203.5]]},
+  MUSIX:{all:[59.3,13.7,37.1,119.3],g:[[52.7,11.2,39.6,81.8],[55.9,5.9,40.7,67.8],[62.4,16.9,46.4,119.3],[58.7,12.3,39.2,85.9],[60.2,13.0,41.2,89.1],[65.7,16.9,37.1,101.8]]}},
+ BB:{nombre:"biceps brachii",
+  CMAP:{all:[7.6,1.5,4.7,11.3],g:[[8.6,1.2,6.6,11.1],[8.3,1.4,5.7,10.4],[8.3,1.6,5.9,11.3],[7.6,1.3,5.5,9.9],[6.4,0.7,5.2,8.4],[6.5,1.1,4.7,9.4]]},
+  MUNIX:{all:[179.7,36.2,91.0,257.0],g:[[178.0,27.2,111.5,244.0],[186.1,26.2,145.0,244.0],[204.3,33.2,129.0,257.0],[171.8,37.7,127.0,245.0],[153.4,41.3,91.0,211.5],[153.5,41.3,91.0,211.5]]},
+  MUSIX:{all:[43.8,11.5,26.1,91.2],g:[[50.1,13.8,NaN,NaN],[45.5,8.2,28.8,64.4],[41.1,8.8,26.5,63.0],[42.7,12.9,26.6,76.3],[38.5,8.0,26.1,66.1],[45.1,12.9,29.6,73.2]]}},
+ TA:{nombre:"tibialis anterior",
+  CMAP:{all:[6.0,1.6,3.6,11.2],g:[[6.7,1.8,3.5,10.2],[6.9,2.0,3.5,11.0],[6.0,1.5,3.7,8.7],[5.7,0.9,3.7,7.2],[5.9,0.7,4.3,6.8],[5.0,1.1,3.6,8.6]]},
+  MUNIX:{all:[152.1,38.8,66.5,220.5],g:[[162.4,35.6,96.0,207],[162.1,39.7,66.5,199.0],[151.0,44.1,78.5,220.5],[159.6,27.7,92.0,200.0],[162.2,28.9,87.0,197.5],[115.5,34.7,74.5,192.0]]},
+  MUSIX:{all:[41.3,10.7,22.7,89.6],g:[[42.0,8.8,25.1,61.2],[43.5,9.5,29.9,58.5],[41.1,7.4,31.1,58.5],[37.1,8.0,24.4,55.3],[38.1,10.6,22.9,73.6],[46.1,12.8,25.9,80.3]]}},
+ TR:{nombre:"trapezius",
+  CMAP:{all:[7.8,2.0,4.3,13.5],g:[[7.8,1.4,5.8,10.7],[9.0,1.8,6.3,12.9],[8.4,1.4,5.5,13.5],[7.2,2.2,4.7,11.1],[7.0,0.9,5.5,10.4],[6.1,1.0,4.3,8.4]]},
+  MUNIX:{all:[166.1,40.7,80.0,265.0],g:[[174.0,45.1,93.5,275.0],[183.6,30.7,95.0,227.0],[156.8,38.3,76.5,226.0],[166.3,39.0,96.5,252.0],[174.8,26.8,109.0,206.5],[126.5,37.3,74.0,191.0]]},
+  MUSIX:{all:[49.1,15.2,26.2,104.4],g:[[47.8,14.8,26.9,98.8],[50.2,9.9,35.1,71.5],[57.4,18.3,35.1,104.0],[44.7,13.6,26.2,80.6],[41.5,11.2,30.4,71.2],[49.7,15.8,28.9,74.9]]}}
+};
+const DECADAS=["20–29","30–39","40–49","50–59","60–69","70–79"];
+// Cao 2020, tabla S1 (suplemento): COV del test–retest del mismo día (electrodos retirados, 30 min a 2 h), 150 sanos
+// [media, DE, mín, máx, ICC]
+const CAO_COV={
+ APB:{MUNIX:[6.3,4.4,0.2,22.6,0.92],MUSIX:[6.9,5.3,0.2,25.2,0.80]},
+ ADM:{MUNIX:[6.0,3.0,0.5,13.9,0.92],MUSIX:[5.4,3.9,0.1,17.5,0.91]},
+ BB:{MUNIX:[5.7,3.5,0.4,21.1,0.90],MUSIX:[6.9,4.2,0.1,23.9,0.90]},
+ TA:{MUNIX:[8.1,3.9,0.8,23.7,0.92],MUSIX:[7.5,6.1,0.1,26.1,0.84]},
+ TR:{MUNIX:[6.5,3.4,0.4,23.5,0.93],MUSIX:[6.0,5.3,0.1,29.0,0.91]}
+};
+function decada(edad){if(!isFinite(edad)||edad<20||edad>=80)return -1;return Math.min(5,Math.floor((edad-20)/10));}
+const UNID={MUNIX:"",MUSIX:" µV",CMAP:" mV"};
+const DEC={MUNIX:1,MUSIX:1,CMAP:1};
+
+// músculos para la pestaña 1 (los que tienen referencia de Cao, más otros)
+const MUS_CONC=[["APB","abductor pollicis brevis"],["ADM","abductor digiti minimi"],["BB","biceps brachii"],["TA","tibialis anterior"],["TR","trapezius"],["FDI","interosseus dorsalis primus"],["DEL","deltoideus"],["AH","abductor hallucis"],["EDB","extensor digitorum brevis"],["OTRO","otro músculo"]];
+MUS_CONC.forEach(([k,n])=>{const o=document.createElement("option");o.value=k;o.textContent=n;$("cMus").appendChild(o);});
+Object.entries(CAO).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v.nombre;$("rMus").appendChild(o);});
+
+// ---------- 1. concordancia ----------
+function plotConc(m1,m2){
+  const svg=$("cPlot");svg.style.display="block";
+  const lo1=m1*K,hi1=m1/K;
+  const vals=[m1,m2,lo1,hi1];const mn=Math.min(...vals)*0.85,mx=Math.max(...vals)*1.1;
+  const X=v=>20+560*(v-mn)/(mx-mn);
+  const ok=covPar(m1,m2)<20;
+  let s=`<rect x="${X(lo1)}" y="38" width="${X(hi1)-X(lo1)}" height="34" fill="rgba(94,197,160,0.18)" stroke="#5ec5a0" stroke-dasharray="4 3"/>`;
+  s+=`<line x1="20" y1="55" x2="580" y2="55" stroke="#2a3a59"/>`;
+  s+=`<text x="${(X(lo1)+X(hi1))/2}" y="30" fill="#5ec5a0" font-size="12" text-anchor="middle">rango aceptable del registro 2 (COV &lt; 20 %)</text>`;
+  s+=`<text x="${X(lo1)}" y="90" fill="#9fb2cc" font-size="11" text-anchor="middle">${f(lo1,0)}</text>`;
+  s+=`<text x="${X(hi1)}" y="90" fill="#9fb2cc" font-size="11" text-anchor="middle">${f(hi1,0)}</text>`;
+  s+=`<circle cx="${X(m1)}" cy="55" r="8" fill="#3aa0ff"/><text x="${X(m1)}" y="112" fill="#3aa0ff" font-size="12" text-anchor="middle">R1 = ${f(m1,1)}</text>`;
+  s+=`<circle cx="${X(m2)}" cy="55" r="8" fill="${ok?"#5ec5a0":"#ef6a6a"}"/><text x="${X(m2)}" y="${Math.abs(X(m2)-X(m1))<70?20:112}" fill="${ok?"#5ec5a0":"#ef6a6a"}" font-size="12" text-anchor="middle">R2 = ${f(m2,1)}</text>`;
+  svg.innerHTML=s;
+}
+function calcConc(){
+  const m1=num("cM1"),m2=num("cM2"),c1=num("cC1"),c2=num("cC2"),s1=num("cS1"),s2=num("cS2");
+  const mus=$("cMus").value,musN=$("cMus").selectedOptions[0].textContent,lado=$("cLado").value;
+  const edad=num("cEdad");
+  const msgs=[];let txt="";
+  if(!(m1>0&&m2>0)){
+    $("cVerdict").innerHTML="Introduzca los dos valores de MUNIX.";$("cVerdict").className="verdict small";
+    $("cPlot").style.display="none";$("cRange").textContent="";$("cTab").innerHTML="";$("cMsgs").innerHTML="";$("cTxt").value="";return;
+  }
+  const cov=covPar(m1,m2),mean=(m1+m2)/2,ok=cov<20;
+  $("cVerdict").className="verdict";
+  $("cVerdict").innerHTML=`COV del par de MUNIX: <b>${f(cov,1)} %</b> &nbsp; <span class="badge ${ok?"ok":"bad"}">${ok?"cumple el criterio (&lt; 20 %)":"no cumple el criterio (≥ 20 %)"}</span><br><span class="small">Promedio ${f(mean,1)} · menor/mayor = ${f(100*Math.min(m1,m2)/Math.max(m1,m2),1)} % (mínimo aceptable 75,2 %)</span>`;
+  plotConc(m1,m2);
+  $("cRange").innerHTML=`Con un registro 1 de ${f(m1,1)}, el registro 2 cumple el criterio si está entre <b>${f(m1*K,1)}</b> y <b>${f(m1/K,1)}</b>.`;
+  // tabla
+  const rows=[["MUNIX",m1,m2,""]];
+  if(c1>0&&c2>0)rows.push(["CMAP (mV)",c1,c2,"mV"]);
+  if(s1>0&&s2>0)rows.push(["MUSIX (µV)",s1,s2,"µV"]);
+  let t="<tr><th></th><th>Reg. 1</th><th>Reg. 2</th><th>Promedio</th><th>|d|</th><th>D<sub>sim</sub></th><th>COV</th></tr>";
+  rows.forEach(([n,a,b])=>{t+=`<tr><td>${n}</td><td class="num">${f(a,1)}</td><td class="num">${f(b,1)}</td><td class="num">${f((a+b)/2,1)}</td><td class="num">${f(Math.abs(a-b),1)}</td><td class="num">${f(dsim(a,b),1)} %</td><td class="num"><b>${f(covPar(a,b),1)} %</b></td></tr>`;});
+  $("cTab").innerHTML=t;
+  // CMAP
+  let covC=NaN;
+  if(c1>0&&c2>0){
+    covC=covPar(c1,c2);
+    if(!ok){
+      if(covC>=10)msgs.push(["b",`El CMAP también discrepa (COV ${f(covC,1)} %; en la certificación ENCALS, el COV medio del CMAP fue del 8,6 %; la app toma 10 % como orientación, no es un umbral publicado). La causa más probable de la discordancia es el CMAP: revise la posición del electrodo activo (máxima amplitud, inicio negativo), el estímulo supramáximo y la contaminación por músculos vecinos antes de repetir.`]);
+      else msgs.push(["w",`El CMAP concuerda (COV ${f(covC,1)} %), de modo que la discordancia viene sobre todo de los SIP: revise su número (≥ 20 épocas de 500 ms), la distribución de fuerzas —las épocas de baja fuerza pesan más en la repetibilidad—, las épocas excluidas y el temblor o los desplazamientos de la línea de base.`]);
+    }else if(covC>=10){
+      msgs.push(["w",`El MUNIX concuerda, pero el CMAP difiere más de lo habitual (COV ${f(covC,1)} %). Compruebe que ambos CMAP sean supramáximos y sin contaminación.`]);
+    }
+  }else if(!ok){
+    msgs.push(["w","Introduzca las amplitudes del CMAP: su concordancia indica si la discrepancia viene del CMAP —la fuente más frecuente— o de los SIP."]);
+  }
+  if(ok)msgs.unshift(["g","El par es aceptable. Informe los dos registros y su promedio."]);
+  else msgs.unshift(["b","El par no cumple el criterio. Revise la técnica antes de aceptar el promedio; si repite, hágalo por una razón técnica documentada y conserve todos los registros."]);
+  if(CAO_COV[mus]){
+    const [cm,cs,cmin,cmax,icc]=CAO_COV[mus].MUNIX;const sup=cm+2*cs;
+    let lect=cov<=cm?"es igual o menor que el promedio de los sanos":cov<=sup?"está dentro de media + 2 DE de los sanos":cov<=cmax?"está por encima de media + 2 DE, pero dentro del rango observado en sanos":"está por encima del máximo observado en 150 sanos";
+    msgs.push([cov>sup?"w":"g",`Referencia del mismo diseño (Cao 2020, tabla S1: test–retest del mismo día con los electrodos retirados, 150 sanos): COV del MUNIX del ${CAO[mus].nombre} = ${f(cm,1)} ± ${f(cs,1)} % (rango ${f(cmin,1)}–${f(cmax,1)} %; media + 2 DE = ${f(sup,1)} %; ICC ${f(icc,2)}). Su par (${f(cov,1)} %) ${lect}. Cao no declara el divisor de la DE; la comparación es orientativa.`]);
+    if(s1>0&&s2>0){const [sm,ss,smin,smax]=CAO_COV[mus].MUSIX;msgs.push(["g",`COV del MUSIX en el mismo estudio: ${f(sm,1)} ± ${f(ss,1)} % (rango ${f(smin,1)}–${f(smax,1)} %); su par: ${f(covPar(s1,s2),1)} %.`]);}
+  }
+  if(Math.max(m1,m2)<20)msgs.push(["w","Con valores muy bajos de MUNIX, una diferencia pequeña en puntos da un COV alto: el criterio del 20 % se derivó en músculos sanos."]);
+  // comparación con Cao
+  if(CAO[mus]&&isFinite(edad)){
+    const d=decada(edad);
+    if(d>=0){
+      const [mu,sd,lo,hi]=CAO[mus].MUNIX.g[d];const z=(mean-mu)/sd;
+      msgs.push([z<-2?"b":"g",`Promedio frente a Cao 2020 (${CAO[mus].nombre}, ${DECADAS[d]} años): ${f(mu,1)} ± ${f(sd,1)}; z = ${f(z,2)}${z<-2?" — por debajo de media − 2 DE":""}${mean<lo?"; por debajo del mínimo observado ("+f(lo,1)+")":""}.${lado==="izquierdo"?" La referencia es del lado derecho.":""}`]);
+    }else msgs.push(["w","Cao 2020 solo incluye adultos de 20 a 79 años."]);
+  }
+  $("cMsgs").innerHTML=msgs.map(([c,m])=>`<div class="narr ${c}">${m}</div>`).join("");
+  // texto
+  txt=`MUNIX del ${musN} ${lado}: registro 1 = ${f(m1,1)}; registro 2 = ${f(m2,1)}; promedio = ${f(mean,1)}. COV del par = ${f(cov,1)} % (criterio de concordancia < 20 %: ${ok?"cumple":"no cumple"}).`;
+  if(c1>0&&c2>0)txt+=` CMAP: ${f(c1,1)} y ${f(c2,1)} mV (promedio ${f((c1+c2)/2,1)} mV; COV ${f(covC,1)} %).`;
+  if(s1>0&&s2>0)txt+=` MUSIX: ${f(s1,1)} y ${f(s2,1)} µV (promedio ${f((s1+s2)/2,1)} µV).`;
+  txt+=" Registros independientes, con retiro y recolocación de los electrodos.";
+  $("cTxt").value=txt;
+}
+["cM1","cM2","cC1","cC2","cS1","cS2","cEdad","cMus","cLado"].forEach(id=>$(id).addEventListener("input",calcConc));
+$("cCopy").addEventListener("click",()=>{const t=$("cTxt");t.select();try{navigator.clipboard.writeText(t.value);}catch(e){document.execCommand("copy");}$("cCopy").textContent="Copiado";setTimeout(()=>$("cCopy").textContent="Copiar",1500);});
+
+// ---------- 2. referencias ----------
+function calcRef(){
+  const mus=$("rMus").value,edad=num("rEdad"),d=decada(edad),R=CAO[mus];
+  // tabla del músculo
+  let t="<tr><th>Edad</th><th>MUNIX</th><th>MUSIX (µV)</th><th>CMAP (mV)</th></tr>";
+  const cell=a=>`${f(a[0],1)} ± ${f(a[1],1)}<br><span class="small">${isFinite(a[2])?f(a[2],1)+"–"+f(a[3],1):"rango no disponible"}</span>`;
+  R.MUNIX.g.forEach((_,i)=>{t+=`<tr${i===d?' style="background:#13304d"':""}><td>${DECADAS[i]}</td><td class="num">${cell(R.MUNIX.g[i])}</td><td class="num">${cell(R.MUSIX.g[i])}</td><td class="num">${cell(R.CMAP.g[i])}</td></tr>`;});
+  t+=`<tr><td><b>Todos</b></td><td class="num">${cell(R.MUNIX.all)}</td><td class="num">${cell(R.MUSIX.all)}</td><td class="num">${cell(R.CMAP.all)}</td></tr>`;
+  $("rTab").innerHTML=t;
+  if(d<0){$("rOut").innerHTML=isFinite(edad)?"La referencia cubre de 20 a 79 años.":"Introduzca la edad.";return;}
+  const out=[];
+  [["MUNIX","rMunix"],["MUSIX","rMusix"],["CMAP","rCmap"]].forEach(([v,id])=>{
+    const x=num(id);if(!(x>0))return;
+    const [mu,sd,lo,hi]=R[v].g[d];const z=(mu&&sd)?(x-mu)/sd:NaN;const lim=mu-2*sd,limS=mu+2*sd;
+    let cls="ok",lab="dentro de la referencia";
+    if(v==="MUSIX"){ if(z>2){cls="warnb";lab="aumentado (> media + 2 DE)";} else if(z<-2){cls="warnb";lab="bajo (< media − 2 DE)";} }
+    else { if(z<-2){cls="bad";lab="bajo (< media − 2 DE)";} else if(z<-1.5){cls="warnb";lab="limítrofe (z entre −2 y −1,5)";} }
+    let extra="";
+    if(isFinite(lo)){ if(x<lo)extra=` Por debajo del mínimo observado en la década (${f(lo,1)}).`; else if(x>hi)extra=` Por encima del máximo observado (${f(hi,1)}).`; }
+    out.push(`<div class="narr ${cls==="ok"?"g":cls==="bad"?"b":"w"}"><b>${v}</b> = ${f(x,1)}${UNID[v]} · referencia ${DECADAS[d]} años: ${f(mu,1)} ± ${f(sd,1)} (media − 2 DE = ${f(lim,1)}${v==="MUSIX"?"; media + 2 DE = "+f(limS,1):""}) · z = ${f(z,2)} &nbsp;<span class="badge ${cls}">${lab}</span>${extra}</div>`);
+  });
+  const mx=num("rMunix"),sx=num("rMusix");
+  if(mx>0&&sx>0){
+    const zm=(mx-R.MUNIX.g[d][0])/R.MUNIX.g[d][1],zs=(sx-R.MUSIX.g[d][0])/R.MUSIX.g[d][1];
+    if(zm<-2&&zs>2)out.push(`<div class="narr w">MUNIX bajo con MUSIX aumentado: patrón compatible con pérdida de unidades motoras y reinervación colateral.</div>`);
+    else if(zm<-2&&zs<=1)out.push(`<div class="narr w">MUNIX bajo sin aumento del MUSIX: es menos específico de denervación; considere también un CMAP subóptimo o un componente miopático (potenciales de unidad motora más pequeños).</div>`);
+  }
+  if(d===5&&mus==="BB")out.push(`<div class="narr w">Biceps brachii 70–79 años: la tabla publicada repite casi exactamente las cifras de 60–69 (probable errata).</div>`);
+  $("rOut").innerHTML=out.length?out.join(""):"Introduzca al menos un valor.";
+}
+["rMus","rEdad","rMunix","rMusix","rCmap"].forEach(id=>$(id).addEventListener("input",calcRef));
+
+// ---------- 3. seguimiento (Delmont 2020) ----------
+const DELMONT=[["TA","Tibialis anterior",33],["APB","Abductor pollicis brevis",41],["ADM","Abductor digiti minimi",29],["DEL","Deltoideus",36],["S2","Suma de dos músculos (TA + ADM)",22],["S3","Suma de tres músculos (TA + APB + ADM)",18],["S4","Suma de cuatro músculos (TA + APB + ADM + deltoideus)",15]];
+DELMONT.forEach(([k,n,T])=>{const o=document.createElement("option");o.value=k;o.textContent=`${n} — límite ${T} %`;$("sMed").appendChild(o);});
+function calcSeg(){
+  const v1=num("sV1"),v2=num("sV2"),[k,n,T]=DELMONT[$("sMed").selectedIndex];
+  if(!(v1>0&&v2>0)){$("sOut").innerHTML="Introduzca los dos valores.";return;}
+  const D=dsim(v1,v2),rel=100*(v2-v1)/v1,lo=v1*(200-T)/(200+T),hi=v1*(200+T)/(200-T);
+  const sup=D>T;
+  let h=`<div class="verdict">Diferencia porcentual simétrica: <b>${f(D,1)} %</b> &nbsp;<span class="badge ${sup?"bad":"ok"}">${sup?"supera":"no supera"} el límite de ${T} %</span></div>`;
+  h+=`<div class="tblwrap"><table><tr><th></th><th>Valor</th></tr>
+   <tr><td>Diferencia en puntos</td><td class="num">${f(v2-v1,1)}</td></tr>
+   <tr><td>Cambio respecto del valor inicial</td><td class="num">${f(rel,1)} %</td></tr>
+   <tr><td>D<sub>sim</sub> = 100·|x₂ − x₁| / promedio</td><td class="num">${f(D,1)} %</td></tr>
+   <tr><td>Control mínimo dentro del límite</td><td class="num">${f(lo,1)}</td></tr>
+   <tr><td>Control máximo dentro del límite</td><td class="num">${f(hi,1)}</td></tr></table></div>`;
+  h+=`<div class="narr ${sup?"b":"g"}">${sup?"El cambio excede la variabilidad esperada en sujetos sanos con examinadores experimentados. Antes de atribuirlo a pérdida (o ganancia) de unidades motoras, revise la calidad de ambos registros —en primer lugar, el CMAP—, la tendencia en controles sucesivos y la clínica.":"El cambio está dentro de la variabilidad esperada en sujetos sanos; no permite afirmar una pérdida o ganancia de unidades motoras."}</div>`;
+  h+=`<div class="narr">El límite de ${T} % equivale a un descenso de ${f(100*(1-(200-T)/(200+T)),1)} % respecto del valor inicial, no del ${T} %. Fórmula del control mínimo: x₁ · (200 − T) / (200 + T).</div>`;
+  if(!k.startsWith("S"))h+=`<div class="narr w">Músculo aislado: los límites son amplios. El criterio del 20 % propuesto por Delmont se aplica a las sumas de músculos.</div>`;
+  $("sOut").innerHTML=h;
+}
+["sMed","sV1","sV2"].forEach(id=>$(id).addEventListener("input",calcSeg));
+
+// ---------- 4. mano dividida ----------
+function calcSplit(){
+  const apb=num("hAPB"),fdi=num("hFDI"),adm=num("hADM"),fpl=num("hFPL"),bb=num("hBB"),tb=num("hTB"),mapb=num("hMAPB"),madm=num("hMADM");
+  const rows=[],msgs=[];
+  const add=(n,form,val,cut,cond,ref,txtPos,txtNeg)=>{
+    const pos=cond(val);rows.push(`<tr><td>${n}<br><span class="small">${form}</span></td><td class="num"><b>${f(val,2)}</b></td><td class="num">${cut}</td><td><span class="badge ${pos?"warnb":"neutral"}">${pos?txtPos:txtNeg}</span></td></tr><tr><td colspan="4" class="small" style="text-align:left;white-space:normal">${ref}</td></tr>`);
+  };
+  if(apb>0&&fdi>0&&adm>0) add("Índice de la mano dividida (SI)","APB × FDI / ADM",apb*fdi/adm,"&lt; 5,2",v=>v<5.2,"Corcia 2021: diferencia la ELA de sus imitadores con sensibilidad del 74 % y especificidad del 80 %.","compatible con mano dividida","no sugiere mano dividida");
+  if(apb>0&&adm>0) add("Cociente APB / ADM","CMAP APB / CMAP ADM",apb/adm,"&lt; 0,6",v=>v<0.6,"Corcia 2021: muy específico (91 %), poco sensible (40 %).","compatible con mano dividida","no sugiere mano dividida");
+  if(fdi>0&&adm>0) add("Cociente FDI / ADM","CMAP FDI / CMAP ADM",fdi/adm,"&lt; 0,9",v=>v<0.9,"Corcia 2021: consistente con el patrón de mano dividida.","compatible con mano dividida","no sugiere mano dividida");
+  if(apb>0&&adm>0){
+    const r=adm/apb;
+    rows.push(`<tr><td>Cociente cubital / mediano<br><span class="small">CMAP ADM / CMAP APB</span></td><td class="num"><b>${f(r,2)}</b></td><td class="num">&lt; 0,6 · &gt; 1,7</td><td><span class="badge ${r<0.6||r>1.7?"warnb":"neutral"}">${r<0.6?"sugiere enfermedad de Hirayama":r>1.7?"alto, orienta a ELA":"intermedio"}</span></td></tr><tr><td colspan="4" class="small" style="text-align:left;white-space:normal">Jin 2014: alto en la ELA (≈ 2,3), bajo en la enfermedad de Hirayama (≈ 0,55), normal en la amiotrofia espondilótica cervical. Un cociente &lt; 0,6 correspondió a Hirayama en el 94 % de los miembros; &gt; 1,7 correspondió a ELA solo en el 74 %: no basta para diagnosticarla.</td></tr>`);
+  }
+  if(apb>0&&fpl>0) add("Índice de la mano dividida-plus (SHPI)","CMAP APB / CMAP FPL (mediano en el codo)",apb/fpl,"&lt; 1",v=>v<1,"Zoccolella 2024: &lt; 1 en el 2 % de los controles, el 9 % de los imitadores y el 57–58 % de las ELA; específico, poco sensible.","compatible con mano dividida-plus","no sugiere mano dividida-plus");
+  if(bb>0&&tb>0) add("Índice del codo dividido (SEI)","CMAP biceps / CMAP triceps",bb/tb,"&lt; 0,62",v=>v<0.62,"Pavey 2022: sensibilidad del 71 % y especificidad del 61 % (área bajo la curva 0,65); valor diagnóstico limitado.","compatible con codo dividido","no sugiere codo dividido");
+  $("hTab").innerHTML=rows.length?"<tr><th>Índice</th><th>Valor</th><th>Corte</th><th>Lectura</th></tr>"+rows.join(""):"";
+  if(mapb>0&&madm>0){
+    const r=mapb/madm;
+    msgs.push(`<div class="narr">MUNIX APB / ADM = <b>${f(r,2)}</b>. Índice descriptivo, sin punto de corte validado: un cociente bajo indica mayor pérdida de unidades en el lado lateral de la mano (patrón de la ELA); uno alto, mayor pérdida en el abductor digiti minimi (mano dividida invertida, descrita en la atrofia muscular espinal).</div>`);
+  }
+  if(!rows.length&&!msgs.length)msgs.push('<div class="small">Introduzca al menos las amplitudes del abductor pollicis brevis y del abductor digiti minimi.</div>');
+  $("hMsgs").innerHTML=msgs.join("");
+}
+["hAPB","hFDI","hADM","hFPL","hBB","hTB","hMAPB","hMADM"].forEach(id=>$(id).addEventListener("input",calcSplit));
+
+calcConc();calcRef();calcSeg();calcSplit();
+</script>
+</body>
+</html>
