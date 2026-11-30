@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ecografía cuantitativa · percentiles y textura por ROI</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Eco cuantitativa">
+<meta name="theme-color" content="#0e1622">
+<style>
+  :root{ --rojo:#C83A3A; --tinta:#1f2430; --linea:#d8dce4; --verde:#2fae6a; --azul:#2b7fd4; --ambar:#e0a400; }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--tinta);background:#f3f4f7}
+  header{background:var(--rojo);color:#fff;padding:10px 16px}
+  header h1{margin:0;font-size:17px;font-weight:700}
+  header p{margin:2px 0 0;font-size:12px;opacity:.92}
+  .wrap{display:flex;gap:14px;padding:14px;align-items:flex-start;flex-wrap:wrap}
+  .panel{background:#fff;border:1px solid var(--linea);border-radius:10px;padding:12px}
+  .lienzo-cont{flex:1 1 560px;min-width:300px}
+  .lateral{flex:0 0 340px;min-width:280px}
+  .ancho{flex:1 1 100%}
+  #scroll{overflow:auto;max-height:70vh;border:1px solid var(--linea);border-radius:8px;background:#0b0d12;touch-action:none}
+  canvas#lienzo{display:block;cursor:crosshair;max-width:none}
+  .fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+  .modo label{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--linea);border-radius:20px;padding:5px 11px;cursor:pointer;font-size:13px;background:#fafbfc}
+  .modo input{display:none}
+  .modo label.activo{background:var(--rojo);color:#fff;border-color:var(--rojo)}
+  button{font:inherit;font-size:13px;border:1px solid var(--linea);background:#fff;border-radius:7px;padding:6px 10px;cursor:pointer}
+  button.primario{background:var(--rojo);color:#fff;border-color:var(--rojo)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  input[type=number],input[type=text],select{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--linea);border-radius:6px}
+  input[type=number]{width:70px}
+  input[type=file]{font-size:12px}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin-top:4px}
+  th{font-size:12px;text-align:left;color:#5a6172;font-weight:600;border-bottom:1px solid var(--linea);padding:3px 6px}
+  td{padding:3px 6px;border-bottom:1px solid #eef0f4}
+  td.k{color:#5a6172}
+  td.v,td.n{text-align:right;font-variant-numeric:tabular-nums}
+  td.v{font-weight:600}
+  tr.destaca td{background:#fff7e6}
+  h3{margin:12px 0 4px;font-size:14px}
+  #hist{width:100%;height:130px;border:1px solid var(--linea);border-radius:6px;background:#fff}
+  .coord{font-size:12px;color:#8a909c;font-variant-numeric:tabular-nums}
+  #guia{font-size:13px;margin:4px 0 8px;padding:8px 10px;border-radius:7px;background:#fff7e6;border:1px solid #f0d9a8;color:#6b4e16;font-weight:600}
+  #guia.verde{background:#eafaf0;border-color:#bce8cf;color:#1c6b3f}
+  .ayuda{font-size:12px;color:#5a6172;line-height:1.5}
+  .aviso{font-size:12px;color:#9a3b3b;background:#fdeeee;border:1px solid #f3cccc;border-radius:6px;padding:6px 8px;margin-top:6px}
+  .ok{font-size:12px;color:#1c6b3f;background:#eafaf0;border:1px solid #bce8cf;border-radius:6px;padding:6px 8px;margin-top:6px}
+  .lista{font-size:12px;max-height:130px;overflow:auto;border:1px solid var(--linea);border-radius:6px}
+  .lista div{padding:4px 8px;border-bottom:1px solid #eef0f4;cursor:pointer;display:flex;justify-content:space-between;gap:6px}
+  .lista div.sel{background:#fdeeee;font-weight:600}
+  .lista span.m{color:var(--verde)}
+  .tabla-scroll{overflow:auto;max-height:340px}
+  details{margin-top:8px}
+  summary{cursor:pointer;font-weight:600;font-size:13px}
+  footer{font-size:11px;color:#6b7280;padding:4px 16px 20px;line-height:1.5}
+  code{background:#f1f3f6;padding:1px 4px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ecografía cuantitativa · percentiles y textura por ROI</h1>
+  <p>Media, P10 y demás estadísticos de la escala de grises, y textura GLCM, sobre una región de interés que usted dibuja. Todo en el navegador y sin conexión: ninguna imagen sale del dispositivo.</p>
+</header>
+
+<div class="wrap">
+  <div class="panel lienzo-cont">
+    <div class="fila">
+      <input type="file" id="archivo" accept="image/png,image/jpeg,image/bmp,image/tiff,image/webp" multiple>
+      <span class="coord" id="coord">x: –  y: –  gris: –</span>
+    </div>
+    <div class="fila modo" id="modos">
+      <label class="activo"><input type="radio" name="modo" value="poligono" checked>Polígono</label>
+      <label><input type="radio" name="modo" value="libre">A mano alzada</label>
+      <label><input type="radio" name="modo" value="rect">Rectángulo</label>
+      <label><input type="radio" name="modo" value="elipse">Elipse</label>
+      <button id="btnCerrar" disabled>Cerrar polígono</button>
+      <button id="btnBorrar">Borrar ROI</button>
+    </div>
+    <div class="fila">
+      <span class="ayuda">Zoom</span>
+      <button id="zMenos">−</button><button id="zMas">+</button><button id="zAjustar">Ajustar</button>
+      <span class="coord" id="zoomTxt"></span>
+    </div>
+    <div id="guia">Cargue una o varias imágenes (PNG o JPG exportadas del equipo, sin texto ni calipers dentro del músculo).</div>
+    <div id="scroll"><canvas id="lienzo" width="640" height="420"></canvas></div>
+    <p class="ayuda">Polígono: toque los vértices y cierre con el botón, con doble clic o tocando el primer punto. A mano alzada: arrastre siguiendo el borde del músculo. Excluya fascia, tejido subcutáneo, hueso, tendón y estructuras neurovasculares, como en el protocolo de Le Calvé y colaboradores (2026).</p>
+  </div>
+
+  <div class="panel lateral">
+    <h3>Imágenes cargadas</h3>
+    <div class="lista" id="lista"><div class="ayuda" style="cursor:default">Ninguna todavía.</div></div>
+    <p class="ayuda">Nombre recomendado: <code>ID_músculo_lado_repetición</code> (p. ej. <code>P001_RF_ND_1.png</code>). Con esa convención el resumen promedia las repeticiones.</p>
+
+    <h3>Resultados del ROI</h3>
+    <table id="res"><tr><td class="k">Sin ROI</td><td class="v">–</td></tr></table>
+    <canvas id="hist" width="680" height="260"></canvas>
+    <div id="avisos"></div>
+
+    <details>
+      <summary>Textura GLCM (opcional)</summary>
+      <div class="fila"><span class="ayuda">Ancho de bin</span><input type="number" id="bw" value="10" min="1" max="64" step="1"><button id="btnGlcm">Calcular</button></div>
+      <table id="resGlcm"></table>
+      <p class="ayuda">Matriz de coocurrencia con distancia 1 en cuatro direcciones (0°, 45°, 90° y 135°), simétrica y promediada, tras discretizar con ancho de bin fijo (10 en Le Calvé 2026). Es una aproximación docente a PyRadiomics, no una réplica exacta; para las 93 características use el script de Python.</p>
+    </details>
+
+    <div class="fila" style="margin-top:10px">
+      <button class="primario" id="btnGuardar" disabled>Guardar medida</button>
+      <button id="btnMascara" disabled>Descargar máscara</button>
+      <button id="btnQC" disabled>Descargar control</button>
+    </div>
+  </div>
+
+  <div class="panel ancho">
+    <h3>Medidas guardadas</h3>
+    <div class="tabla-scroll"><table id="tabMedidas"></table></div>
+    <h3>Resumen por paciente, músculo y lado</h3>
+    <div class="tabla-scroll"><table id="tabResumen"></table></div>
+    <div class="fila">
+      <button id="btnCSV" disabled>Exportar CSV</button>
+      <button id="btnLimpiar" disabled>Borrar todas las medidas</button>
+      <span class="ayuda">CSV con punto y coma y coma decimal, listo para Excel en español.</span>
+    </div>
+  </div>
+
+  <div class="panel ancho ayuda">
+    <h3 style="color:var(--tinta)">Cómo leer los números</h3>
+    <p><b>Media</b>: la ecointensidad clásica, el brillo medio del ROI en la escala de 0 (negro) a 255 (blanco). <b>P10</b>: el nivel de gris por debajo del cual queda el 10&nbsp;% más oscuro del ROI; refleja las regiones hipoecoicas, es decir, el músculo funcional que queda, y se contamina menos que la media con tendones y aponeurosis hiperecoicos. En 19 adultos con enfermedad de Pompe y 28 controles, el P10 fue el mejor predictor de la función motora (rectus femoris no dominante frente a la prueba de marcha de seis minutos: R² 0,75) y la textura apenas añadió información (Le Calvé et al., <i>Muscle &amp; Nerve</i> 2026). <b>CV</b>: desviación estándar dividida por la media, equivalente al índice de heterogeneidad. <b>Asimetría</b>: cola del histograma hacia los grises claros (positiva) u oscuros (negativa).</p>
+    <p><b>Condición de comparabilidad.</b> Los valores solo se comparan entre imágenes del mismo equipo, transductor, ganancia, profundidad, foco y preajuste. Las capturas en color o con mapas de gris distintos cambian los números. Use PNG o DICOM convertido a PNG antes que JPG comprimido.</p>
+    <p><b>Análisis por lotes.</b> El script <a href="eco_cuantitativa.py" download>eco_cuantitativa.py</a> (con su <a href="LEEME.md">LEEME</a>) hace lo mismo sobre una carpeta de imágenes con ROI de ImageJ o máscaras —por ejemplo, las que descarga esta aplicación con el botón «Descargar máscara»— y, con la opción <code>--pyradiomics</code>, extrae las 93 características del artículo con ancho de bin 10.</p>
+  </div>
+</div>
+
+<footer>
+Material complementario del libro <i>Electrodiagnóstico y Ultrasonido Neuromuscular</i>, de Fernando Ortiz Corredor. Recurso educativo de distribución gratuita y sin fines comerciales. Los valores no son diagnósticos por sí solos ni sustituyen los valores de referencia propios del laboratorio. Método de referencia: Le Calvé L, Duron L, Defebvre L, et al. Quantitative analysis of muscle ultrasound images in adult patients with Pompe disease using radiomics. Muscle Nerve. 2026. doi:10.1002/mus.70462.
+</footer>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- estado
+const L = document.getElementById("lienzo"), ctx = L.getContext("2d");
+const imgs = [];          // {nombre, w, h, gris:Float32Array, color:bool, bitmap, roi:{tipo,pts}|null}
+let actual = -1, zoom = 1, modo = "poligono";
+let trazo = null;         // ROI en construcción
+const medidas = [];
+const PATRON = /^([^_]+)_([^_]+)_([^_]+?)(?:_(\d+))?$/;
+const $ = id => document.getElementById(id);
+
+// ---------------------------------------------------------------- utilidades
+const fmt = (x, d = 1) => (x === null || x === undefined || !isFinite(x)) ? "–" : (+x.toFixed(d) === 0 ? 0 : x).toFixed(d).replace(".", ",");
+function percentil(ord, p) {          // interpolación lineal, igual que numpy por defecto
+  const idx = (ord.length - 1) * p, lo = Math.floor(idx), hi = Math.ceil(idx);
+  return ord[lo] + (ord[hi] - ord[lo]) * (idx - lo);
+}
+function guia(txt, verde) { const g = $("guia"); g.textContent = txt; g.className = verde ? "verde" : ""; }
+
+// ---------------------------------------------------------------- carga
+$("archivo").addEventListener("change", async e => {
+  for (const f of e.target.files) {
+    try {
+      const bmp = await createImageBitmap(f);
+      const c = document.createElement("canvas"); c.width = bmp.width; c.height = bmp.height;
+      const cx = c.getContext("2d", { willReadFrequently: true }); cx.drawImage(bmp, 0, 0);
+      const d = cx.getImageData(0, 0, c.width, c.height).data;
+      const gris = new Float32Array(c.width * c.height); let difColor = 0;
+      for (let i = 0, j = 0; i < d.length; i += 4, j++) {
+        gris[j] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        if (Math.abs(d[i] - d[i + 1]) > 8 || Math.abs(d[i + 1] - d[i + 2]) > 8) difColor++;
+      }
+      imgs.push({ nombre: f.name, w: c.width, h: c.height, gris, color: difColor / gris.length > 0.02, bitmap: c, roi: null });
+    } catch (err) { alert("No pude leer " + f.name + ". Use PNG, JPG o BMP."); }
+  }
+  e.target.value = "";
+  if (actual < 0 && imgs.length) seleccionar(0); else listar();
+});
+
+function listar() {
+  const l = $("lista"); l.innerHTML = "";
+  imgs.forEach((im, k) => {
+    const n = medidas.filter(m => m.archivo === im.nombre).length;
+    const div = document.createElement("div"); div.className = k === actual ? "sel" : "";
+    div.innerHTML = `<span>${im.nombre}</span><span class="m">${n ? "✓ " + n : ""}</span>`;
+    div.onclick = () => seleccionar(k); l.appendChild(div);
+  });
+  if (!imgs.length) l.innerHTML = '<div class="ayuda" style="cursor:default">Ninguna todavía.</div>';
+}
+
+function seleccionar(k) {
+  actual = k; trazo = null; ajustarZoom(); listar(); calcular();
+  guia(imgs[k].roi ? "ROI listo. Revise los resultados y guarde la medida." : "Dibuje el ROI sobre el músculo.", !!imgs[k].roi);
+}
+
+// ---------------------------------------------------------------- zoom y dibujo
+function ajustarZoom() {
+  if (actual < 0) return;
+  const im = imgs[actual], disp = $("scroll").clientWidth - 2;
+  zoom = Math.min(1, disp / im.w); redimensionar();
+}
+function redimensionar() {
+  const im = imgs[actual]; if (!im) return;
+  L.width = Math.round(im.w * zoom); L.height = Math.round(im.h * zoom);
+  $("zoomTxt").textContent = Math.round(zoom * 100) + " %"; dibujar();
+}
+$("zMas").onclick = () => { zoom = Math.min(6, zoom * 1.25); redimensionar(); };
+$("zMenos").onclick = () => { zoom = Math.max(0.1, zoom / 1.25); redimensionar(); };
+$("zAjustar").onclick = ajustarZoom;
+window.addEventListener("resize", () => { if (actual >= 0) ajustarZoom(); });
+
+function camino(c, roi, z) {
+  c.beginPath();
+  if (roi.tipo === "rect" || roi.tipo === "elipse") {
+    const [a, b] = roi.pts, x = Math.min(a[0], b[0]) * z, y = Math.min(a[1], b[1]) * z,
+      w = Math.abs(b[0] - a[0]) * z, h = Math.abs(b[1] - a[1]) * z;
+    if (roi.tipo === "rect") c.rect(x, y, w, h);
+    else c.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, 2 * Math.PI);
+  } else {
+    roi.pts.forEach((p, i) => i ? c.lineTo(p[0] * z, p[1] * z) : c.moveTo(p[0] * z, p[1] * z));
+    if (roi.cerrado !== false) c.closePath();
+  }
+}
+function dibujar() {
+  const im = imgs[actual]; if (!im) return;
+  ctx.imageSmoothingEnabled = zoom < 1;
+  ctx.drawImage(im.bitmap, 0, 0, L.width, L.height);
+  const roi = trazo || im.roi; if (!roi) return;
+  ctx.save(); ctx.lineWidth = 2; ctx.strokeStyle = trazo ? "#00d0ff" : "#ffdc00";
+  ctx.setLineDash(trazo ? [6, 4] : []); camino(ctx, roi, zoom); ctx.stroke();
+  if (trazo && trazo.tipo === "poligono") {
+    ctx.fillStyle = "#00d0ff";
+    trazo.pts.forEach(p => { ctx.beginPath(); ctx.arc(p[0] * zoom, p[1] * zoom, 3.5, 0, 7); ctx.fill(); });
+  }
+  ctx.restore();
+}
+
+function punto(e) {
+  const r = L.getBoundingClientRect();
+  return [(e.clientX - r.left) / zoom, (e.clientY - r.top) / zoom];
+}
+document.querySelectorAll("#modos label").forEach(lb => lb.addEventListener("click", () => {
+  const inp = lb.querySelector("input"); if (!inp) return;
+  modo = inp.value; trazo = null;
+  document.querySelectorAll("#modos label").forEach(x => x.classList.toggle("activo", x === lb));
+  $("btnCerrar").disabled = true; dibujar();
+}));
+
+let arrastrando = false;
+L.addEventListener("pointerdown", e => {
+  if (actual < 0) return; const p = punto(e);
+  if (modo === "poligono") {
+    if (!trazo) trazo = { tipo: "poligono", pts: [], cerrado: false };
+    const p0 = trazo.pts[0];
+    if (p0 && trazo.pts.length >= 3 && Math.hypot(p0[0] - p[0], p0[1] - p[1]) * zoom < 10) { cerrarPoligono(); return; }
+    trazo.pts.push(p); $("btnCerrar").disabled = trazo.pts.length < 3;
+    guia("Siga marcando vértices; cierre con el botón, doble clic o tocando el primer punto.");
+  } else {
+    arrastrando = true; L.setPointerCapture(e.pointerId);
+    trazo = modo === "libre" ? { tipo: "libre", pts: [p], cerrado: false } : { tipo: modo, pts: [p, p] };
+  }
+  dibujar();
+});
+L.addEventListener("pointermove", e => {
+  if (actual < 0) return; const p = punto(e), im = imgs[actual];
+  const x = Math.floor(p[0]), y = Math.floor(p[1]);
+  if (x >= 0 && y >= 0 && x < im.w && y < im.h) $("coord").textContent = `x: ${x}  y: ${y}  gris: ${Math.round(im.gris[y * im.w + x])}`;
+  if (!arrastrando || !trazo) return;
+  if (trazo.tipo === "libre") { const u = trazo.pts[trazo.pts.length - 1]; if (Math.hypot(u[0] - p[0], u[1] - p[1]) * zoom > 2) trazo.pts.push(p); }
+  else trazo.pts[1] = p;
+  dibujar();
+});
+L.addEventListener("pointerup", () => {
+  if (!arrastrando) return; arrastrando = false;
+  if (!trazo) return;
+  if (trazo.tipo === "libre" && trazo.pts.length < 5) { trazo = null; dibujar(); return; }
+  trazo.cerrado = true; fijarROI(trazo);
+});
+L.addEventListener("dblclick", () => { if (trazo && trazo.tipo === "poligono") cerrarPoligono(); });
+$("btnCerrar").onclick = cerrarPoligono;
+function cerrarPoligono() {
+  if (!trazo || trazo.pts.length < 3) return;
+  trazo.cerrado = true; $("btnCerrar").disabled = true; fijarROI(trazo);
+}
+function fijarROI(r) { imgs[actual].roi = r; trazo = null; dibujar(); calcular(); guia("ROI listo. Revise los resultados y guarde la medida.", true); }
+$("btnBorrar").onclick = () => { if (actual < 0) return; imgs[actual].roi = null; trazo = null; dibujar(); calcular(); guia("Dibuje el ROI sobre el músculo."); };
+
+// ---------------------------------------------------------------- máscara y estadísticos
+function mascara(im) {
+  const c = document.createElement("canvas"); c.width = im.w; c.height = im.h;
+  const cx = c.getContext("2d"); cx.fillStyle = "#fff"; camino(cx, im.roi, 1); cx.fill();
+  const d = cx.getImageData(0, 0, im.w, im.h).data, m = new Uint8Array(im.w * im.h);
+  for (let i = 0, j = 0; i < d.length; i += 4, j++) m[j] = d[i + 3] > 127 ? 1 : 0;
+  return m;
+}
+function estadisticos(im, m) {
+  const v = []; for (let i = 0; i < m.length; i++) if (m[i]) v.push(im.gris[i]);
+  const n = v.length; if (n < 2) return null;
+  const media = v.reduce((a, b) => a + b, 0) / n;
+  let s2 = 0; for (const x of v) s2 += (x - media) ** 2;
+  const de = Math.sqrt(s2 / (n - 1));
+  let s3 = 0; if (de > 0) for (const x of v) s3 += ((x - media) / de) ** 3;
+  const ord = Float64Array.from(v).sort();
+  let sat = 0; for (const x of v) if (x >= 250) sat++;
+  return { area_px: n, media, de, mediana: percentil(ord, .5), p10: percentil(ord, .1), p25: percentil(ord, .25),
+    p75: percentil(ord, .75), p90: percentil(ord, .9), minimo: ord[0], maximo: ord[n - 1],
+    cv: media > 0 ? de / media : NaN, asimetria: de > 0 ? s3 / n : 0, saturados: sat / n, valores: ord };
+}
+
+let ultimo = null, ultimoGlcm = null;
+function calcular() {
+  ultimo = null; ultimoGlcm = null; $("resGlcm").innerHTML = ""; $("avisos").innerHTML = "";
+  const im = imgs[actual];
+  const hab = !!(im && im.roi);
+  ["btnGuardar", "btnMascara", "btnQC"].forEach(id => $(id).disabled = !hab);
+  if (!hab) { $("res").innerHTML = '<tr><td class="k">Sin ROI</td><td class="v">–</td></tr>'; histograma(null); return; }
+  const m = mascara(im), st = estadisticos(im, m); if (!st) return;
+  st.mask = m; ultimo = st;
+  const filas = [["Área del ROI (px)", st.area_px, 0], ["Media (ecointensidad)", st.media], ["P10", st.p10, 1, true],
+    ["P25", st.p25], ["Mediana", st.mediana], ["P75", st.p75], ["P90", st.p90], ["Desviación estándar", st.de],
+    ["CV (índice de heterogeneidad)", st.cv, 3], ["Asimetría", st.asimetria, 2], ["Mínimo – máximo", null]];
+  $("res").innerHTML = filas.map(([k, v, d, des]) => `<tr class="${des ? "destaca" : ""}"><td class="k">${k}</td><td class="v">${
+    v === null ? fmt(st.minimo, 0) + " – " + fmt(st.maximo, 0) : fmt(v, d === undefined ? 1 : d)}</td></tr>`).join("");
+  histograma(st);
+  const av = [];
+  if (st.area_px < 50) av.push("ROI muy pequeño (menos de 50 píxeles): los percentiles son inestables.");
+  if (im.color) av.push("La imagen tiene color: puede incluir un mapa de color, Doppler o marcas. Exporte en escala de grises.");
+  if (st.saturados > 0.01) av.push(`El ${fmt(st.saturados * 100)} % de los píxeles del ROI está saturado (≥ 250): ¿hay hueso, texto o un caliper dentro?`);
+  if (st.minimo <= 1 && st.p10 > 10) av.push("Hay píxeles negros puros dentro del ROI: revise que no incluya bordes de la imagen o máscaras del equipo.");
+  $("avisos").innerHTML = av.map(a => `<div class="aviso">${a}</div>`).join("") ||
+    '<div class="ok">Sin alertas automáticas. Confirme a la vista que el ROI excluye fascia, hueso y vasos.</div>';
+}
+
+function histograma(st) {
+  const c = $("hist"), cx = c.getContext("2d"), W = c.width, H = c.height;
+  cx.clearRect(0, 0, W, H); if (!st) return;
+  const h = new Array(256).fill(0); for (const x of st.valores) h[Math.min(255, Math.round(x))]++;
+  const mx = Math.max(...h), pad = 24;
+  cx.fillStyle = "#8a909c";
+  for (let i = 0; i < 256; i++) { const bh = (H - pad - 8) * h[i] / mx; cx.fillRect(i / 256 * W, H - pad - bh, W / 256 + .5, bh); }
+  const linea = (x, col, et, dy) => { const X = x / 255 * W; cx.strokeStyle = col; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(X, 6); cx.lineTo(X, H - pad); cx.stroke();
+    cx.fillStyle = col; cx.font = "bold 20px sans-serif"; cx.textAlign = X > W * .8 ? "right" : "left"; cx.fillText(et, X + (X > W * .8 ? -5 : 5), 24 + dy); };
+  linea(st.p10, "#C83A3A", "P10 " + fmt(st.p10), 0); linea(st.media, "#2b7fd4", "media " + fmt(st.media), 26);
+  cx.fillStyle = "#5a6172"; cx.font = "18px sans-serif"; cx.textAlign = "left"; cx.fillText("0", 2, H - 4); cx.textAlign = "right"; cx.fillText("255", W - 2, H - 4);
+}
+
+// ---------------------------------------------------------------- GLCM (aproximación a PyRadiomics, 2D)
+$("btnGlcm").onclick = () => {
+  if (!ultimo) return; const im = imgs[actual], m = ultimo.mask, bw = Math.max(1, +$("bw").value || 10);
+  const W = im.w, H = im.h, nivel = new Int16Array(W * H);
+  const base = Math.floor(ultimo.minimo / bw); let Ng = 0;
+  for (let i = 0; i < m.length; i++) if (m[i]) { nivel[i] = Math.floor(im.gris[i] / bw) - base; if (nivel[i] + 1 > Ng) Ng = nivel[i] + 1; }
+  const dirs = [[1, 0], [1, -1], [0, -1], [-1, -1]], acum = { contraste: 0, homogeneidad: 0, energia: 0, entropia: 0, correlacion: 0 };
+  let nd = 0;
+  for (const [dx, dy] of dirs) {
+    const P = new Float64Array(Ng * Ng); let tot = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x; if (!m[i]) continue; const x2 = x + dx, y2 = y + dy;
+      if (x2 < 0 || y2 < 0 || x2 >= W || y2 >= H) continue; const j = y2 * W + x2; if (!m[j]) continue;
+      P[nivel[i] * Ng + nivel[j]]++; P[nivel[j] * Ng + nivel[i]]++; tot += 2;
+    }
+    if (!tot) continue; nd++;
+    let mux = 0, muy = 0; for (let a = 0; a < Ng; a++) for (let b = 0; b < Ng; b++) { const p = P[a * Ng + b] / tot; mux += (a + 1) * p; muy += (b + 1) * p; }
+    let sx = 0, sy = 0, sxy = 0, c = 0, h = 0, en = 0, ent = 0;
+    for (let a = 0; a < Ng; a++) for (let b = 0; b < Ng; b++) {
+      const p = P[a * Ng + b] / tot; if (!p) continue; const i1 = a + 1, j1 = b + 1;
+      c += (i1 - j1) ** 2 * p; h += p / (1 + (i1 - j1) ** 2); en += p * p; ent -= p * Math.log2(p);
+      sx += (i1 - mux) ** 2 * p; sy += (j1 - muy) ** 2 * p; sxy += (i1 - mux) * (j1 - muy) * p;
+    }
+    acum.contraste += c; acum.homogeneidad += h; acum.energia += en; acum.entropia += ent;
+    acum.correlacion += (sx > 0 && sy > 0) ? sxy / Math.sqrt(sx * sy) : 1;
+  }
+  if (!nd) return;
+  for (const k in acum) acum[k] /= nd;
+  ultimoGlcm = { ...acum, bw, Ng };
+  $("resGlcm").innerHTML = [["Niveles de gris (Ng)", Ng, 0], ["Contraste", acum.contraste, 2], ["Homogeneidad (IDM)", acum.homogeneidad, 3],
+    ["Energía conjunta", acum.energia, 4], ["Entropía conjunta (bits)", acum.entropia, 3], ["Correlación", acum.correlacion, 3]]
+    .map(([k, v, d]) => `<tr><td class="k">${k}</td><td class="v">${fmt(v, d)}</td></tr>`).join("");
+};
+
+// ---------------------------------------------------------------- guardar, resumen, exportar
+$("btnGuardar").onclick = () => {
+  if (!ultimo) return; const im = imgs[actual], base = im.nombre.replace(/\.[^.]+$/, ""), mt = base.match(PATRON);
+  const fila = { archivo: im.nombre, id: mt ? mt[1] : "", musculo: mt ? mt[2] : "", lado: mt ? mt[3] : "", repeticion: mt && mt[4] ? mt[4] : "" };
+  ["area_px", "media", "de", "mediana", "p10", "p25", "p75", "p90", "minimo", "maximo", "cv", "asimetria"].forEach(k => fila[k] = ultimo[k]);
+  if (ultimoGlcm) ["contraste", "homogeneidad", "energia", "entropia", "correlacion"].forEach(k => fila["glcm_" + k] = ultimoGlcm[k]);
+  medidas.push(fila); tablas(); listar(); guia("Medida guardada. Cargue o seleccione la siguiente imagen.", true);
+};
+const COLS = [["archivo", "Archivo"], ["id", "ID"], ["musculo", "Músculo"], ["lado", "Lado"], ["repeticion", "Rep."], ["area_px", "Área px", 0],
+  ["media", "Media", 1], ["p10", "P10", 1], ["mediana", "Mediana", 1], ["p90", "P90", 1], ["de", "DE", 1], ["cv", "CV", 3]];
+function tablas() {
+  const hay = medidas.length > 0; $("btnCSV").disabled = $("btnLimpiar").disabled = !hay;
+  $("tabMedidas").innerHTML = hay ? "<tr>" + COLS.map(c => `<th>${c[1]}</th>`).join("") + "<th></th></tr>" +
+    medidas.map((f, k) => "<tr>" + COLS.map(([c, , d]) => d === undefined ? `<td>${f[c]}</td>` : `<td class="n">${fmt(f[c], d)}</td>`).join("") +
+      `<td><button data-k="${k}" class="quitar">×</button></td></tr>`).join("") : '<tr><td class="ayuda">Todavía no hay medidas.</td></tr>';
+  document.querySelectorAll(".quitar").forEach(b => b.onclick = () => { medidas.splice(+b.dataset.k, 1); tablas(); listar(); });
+  const res = resumen();
+  $("tabResumen").innerHTML = res.length ? "<tr><th>ID</th><th>Músculo</th><th>Lado</th><th>n</th><th>Media</th><th>Mediana</th><th>P10</th><th>P90</th><th>DE</th><th>CV</th><th>CV entre rep. (%)</th></tr>" +
+    res.map(r => `<tr><td>${r.id}</td><td>${r.musculo}</td><td>${r.lado}</td><td class="n">${r.n}</td>${["media", "mediana", "p10", "p90", "de"].map(k => `<td class="n">${fmt(r[k], 2)}</td>`).join("")}<td class="n">${fmt(r.cv, 3)}</td><td class="n">${fmt(r.cv_reps, 1)}</td></tr>`).join("")
+    : '<tr><td class="ayuda">El resumen aparece cuando los nombres siguen la convención ID_músculo_lado_repetición.</td></tr>';
+}
+function resumen() {
+  const g = {}; for (const f of medidas) { if (!f.id) continue; const k = [f.id, f.musculo, f.lado].join("|"); (g[k] = g[k] || []).push(f); }
+  return Object.values(g).map(L => {
+    const r = { id: L[0].id, musculo: L[0].musculo, lado: L[0].lado, n: L.length };
+    for (const k of ["media", "mediana", "p10", "p90", "de", "cv"]) r[k] = L.reduce((a, f) => a + f[k], 0) / L.length;
+    if (L.length > 1) { const mu = r.media, s = Math.sqrt(L.reduce((a, f) => a + (f.media - mu) ** 2, 0) / (L.length - 1)); r.cv_reps = s / mu * 100; } else r.cv_reps = NaN;
+    return r;
+  });
+}
+function descargar(nombre, blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+$("btnCSV").onclick = () => {
+  const num = v => typeof v === "number" ? (isFinite(v) ? String(+v.toFixed(4)).replace(".", ",") : "") : (v ?? "");
+  const claves = [...new Set(medidas.flatMap(f => Object.keys(f)))];
+  let csv = "﻿" + claves.join(";") + "\n" + medidas.map(f => claves.map(k => num(f[k])).join(";")).join("\n");
+  const res = resumen();
+  if (res.length) { const ks = ["id", "musculo", "lado", "n", "media", "mediana", "p10", "p90", "de", "cv", "cv_reps"];
+    csv += "\n\nRESUMEN\n" + ks.join(";") + "\n" + res.map(r => ks.map(k => num(r[k])).join(";")).join("\n"); }
+  descargar("ecointensidad.csv", new Blob([csv], { type: "text/csv;charset=utf-8" }));
+};
+$("btnLimpiar").onclick = () => { if (confirm("¿Borrar todas las medidas guardadas?")) { medidas.length = 0; tablas(); listar(); } };
+$("btnMascara").onclick = () => {
+  const im = imgs[actual]; const c = document.createElement("canvas"); c.width = im.w; c.height = im.h;
+  const cx = c.getContext("2d"); cx.fillStyle = "#000"; cx.fillRect(0, 0, im.w, im.h); cx.fillStyle = "#fff"; camino(cx, im.roi, 1); cx.fill();
+  c.toBlob(b => descargar(im.nombre.replace(/\.[^.]+$/, "") + "_mask.png", b), "image/png");
+};
+$("btnQC").onclick = () => {
+  const im = imgs[actual]; const c = document.createElement("canvas"); c.width = im.w; c.height = im.h;
+  const cx = c.getContext("2d"); cx.drawImage(im.bitmap, 0, 0); cx.strokeStyle = "#ffdc00"; cx.lineWidth = 2; camino(cx, im.roi, 1); cx.stroke();
+  c.toBlob(b => descargar(im.nombre.replace(/\.[^.]+$/, "") + "_qc.png", b), "image/png");
+};
+tablas();
+</script>
+</body>
+</html>
