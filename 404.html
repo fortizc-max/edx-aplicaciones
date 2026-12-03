@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aplicación no encontrada</title>
+<script>
+(function(){
+  var base = "/edx-aplicaciones/";
+  var apps = ["bloqueo-dispersion","cidp-criterios","cmap-mediano","cmrr","cortes-transversales","csi-robinson","ecografia-cuantitativa","ecografia-muscular","ecografia","emg-sintetico","estimulacion-repetitiva","filtros","fshd-musculos","insercion-aguja","muestreo-aliasing","mune","munix","musculos","patron-interferencia","potencial-unidad-motora","severidad-diabetica","sgb-criterios","snap-mediano","temperatura","tunel-carpiano","valores-adultos","valores-pediatricos","estimulacion-repetitiva/fibra-unica"];
+  var alias = {"fibra-unica":"estimulacion-repetitiva/fibra-unica","sfemg":"estimulacion-repetitiva/fibra-unica",
+    "jitter":"estimulacion-repetitiva/fibra-unica","sintetizador":"emg-sintetico","emg-sintetizador":"emg-sintetico",
+    "sintetico":"emg-sintetico","emg":"emg-sintetico","csi":"csi-robinson","robinson":"csi-robinson"};
+  var p = decodeURIComponent(location.pathname);
+  if (p.indexOf(base) !== 0) return;
+  var r = p.slice(base.length).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")
+           .replace(/index\.html?$/,"").replace(/[\s_]+/g,"-").replace(/\/+$/,"");
+  var dest = alias[r] || (apps.indexOf(r) >= 0 ? r : null);
+  if (dest) location.replace(base + dest + "/" + location.search + location.hash);
+})();
+</script>
+<style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem;line-height:1.5}</style>
+</head><body>
+<h1>Aplicación no encontrada</h1>
+<p>La dirección no corresponde a ninguna aplicación del libro. Revise que esté escrita en minúsculas y sin tildes, o entre al índice:</p>
+<p><a href="/edx-aplicaciones/">Aplicaciones del libro de Electrodiagnóstico y Ultrasonido Neuromuscular</a></p>
+</body></html>
