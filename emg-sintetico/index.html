@@ -148,25 +148,25 @@ Material complementario del libro <i>Electrodiagnóstico y Ultrasonido Neuromusc
 const CFG = {
   fib:{
     family:"spont", morph:"fib", srcMax:3,
-    rate:{min:0.5,max:15,step:0.1,def:3,label:"Frecuencia de disparo"},
+    rate:{min:0.5,max:30,step:0.1,def:3,label:"Frecuencia de disparo"},
     amp:{min:20,max:300,step:5,def:80,unit:"µV"},
     dur:{min:1,max:5,step:0.1,def:2.5,label:"Duración del potencial"},
     sweep:50, show:{reg:1,nsrc:1,decel:1,burst:0}, regDef:90,
     audio:{ms:1.1,hp:600},
     rhythm:"Disparo regular = potencial de fibrilación verdadero. Al bajar la regularidad se asemeja a actividad de placa o a un MUAP distante.",
     morphNote:"Trifásica de inicio positivo (hacia abajo), fase negativa principal aguda y pequeño retorno positivo.",
-    clin:"<b>Potenciales de fibrilación.</b> Potenciales de fibra muscular única denervada. Disparo regular, 0,5–15 Hz, 1–5 ms, 20–300 µV. Sonido de «lluvia sobre el tejado». Indican denervación activa."
+    clin:"<b>Potenciales de fibrilación.</b> Potenciales de fibra muscular única denervada. Disparo regular, por lo general 0,5–10 Hz (hasta 30 Hz), más lento antes de detenerse; 1–5 ms, 20–300 µV. Sonido de «lluvia sobre el tejado». Indican denervación activa."
   },
   psw:{
     family:"spont", morph:"psw", srcMax:3,
-    rate:{min:0.5,max:15,step:0.1,def:3,label:"Frecuencia de disparo"},
+    rate:{min:0.5,max:30,step:0.1,def:3,label:"Frecuencia de disparo"},
     amp:{min:20,max:300,step:5,def:120,unit:"µV"},
     dur:{min:10,max:30,step:0.5,def:20,label:"Duración del potencial"},
     sweep:50, show:{reg:1,nsrc:1,decel:0,burst:0}, regDef:90,
     audio:{ms:2.2,hp:300},
     rhythm:"Mismo origen que el potencial de fibrilación (fibra denervada); difieren en la morfología, no en el ritmo.",
     morphNote:"Pico positivo inicial agudo (hacia abajo) seguido de una onda negativa lenta y prolongada (hacia arriba).",
-    clin:"<b>Ondas agudas positivas.</b> Misma significación que los potenciales de fibrilación (denervación). Morfología bifásica, 10–30 ms. Sonido de «pop» sordo y regular."
+    clin:"<b>Ondas agudas positivas.</b> Misma significación que los potenciales de fibrilación (denervación). Morfología bifásica, 10–30 ms; disparo regular, por lo general 0,5–10 Hz (hasta 30 Hz). Sonido de «pop» sordo y regular."
   },
   fasc:{
     family:"spont", morph:"muap", srcMax:3,
