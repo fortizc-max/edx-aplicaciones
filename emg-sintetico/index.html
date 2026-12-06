@@ -61,8 +61,8 @@ footer{max-width:980px;margin:22px auto 0;padding:0 16px;font-size:11px;color:va
     <button id="play" class="play">▶ Iniciar</button>
     <select id="pheno">
       <optgroup label="Actividad espontánea">
-        <option value="fib">Fibrilaciones</option>
-        <option value="psw">Ondas positivas agudas</option>
+        <option value="fib">Potenciales de fibrilación</option>
+        <option value="psw">Ondas agudas positivas</option>
         <option value="fasc">Fasciculaciones</option>
         <option value="myotonic">Descarga miotónica</option>
         <option value="crd">Descarga repetitiva compleja</option>
@@ -153,9 +153,9 @@ const CFG = {
     dur:{min:1,max:5,step:0.1,def:2.5,label:"Duración del potencial"},
     sweep:50, show:{reg:1,nsrc:1,decel:1,burst:0}, regDef:90,
     audio:{ms:1.1,hp:600},
-    rhythm:"Disparo regular = fibrilación verdadera. Al bajar la regularidad se asemeja a actividad de placa o a un MUAP distante.",
+    rhythm:"Disparo regular = potencial de fibrilación verdadero. Al bajar la regularidad se asemeja a actividad de placa o a un MUAP distante.",
     morphNote:"Trifásica de inicio positivo (hacia abajo), fase negativa principal aguda y pequeño retorno positivo.",
-    clin:"<b>Fibrilaciones.</b> Potenciales de fibra muscular única denervada. Disparo regular, 0,5–15 Hz, 1–5 ms, 20–300 µV. Sonido de «lluvia sobre el tejado». Indican denervación activa."
+    clin:"<b>Potenciales de fibrilación.</b> Potenciales de fibra muscular única denervada. Disparo regular, 0,5–15 Hz, 1–5 ms, 20–300 µV. Sonido de «lluvia sobre el tejado». Indican denervación activa."
   },
   psw:{
     family:"spont", morph:"psw", srcMax:3,
@@ -164,9 +164,9 @@ const CFG = {
     dur:{min:10,max:30,step:0.5,def:20,label:"Duración del potencial"},
     sweep:50, show:{reg:1,nsrc:1,decel:0,burst:0}, regDef:90,
     audio:{ms:2.2,hp:300},
-    rhythm:"Mismo origen que la fibrilación (fibra denervada); difieren en la morfología, no en el ritmo.",
+    rhythm:"Mismo origen que el potencial de fibrilación (fibra denervada); difieren en la morfología, no en el ritmo.",
     morphNote:"Pico positivo inicial agudo (hacia abajo) seguido de una onda negativa lenta y prolongada (hacia arriba).",
-    clin:"<b>Ondas positivas agudas.</b> Misma significación que las fibrilaciones (denervación). Morfología bifásica, 10–30 ms. Sonido de «pop» sordo y regular."
+    clin:"<b>Ondas agudas positivas.</b> Misma significación que los potenciales de fibrilación (denervación). Morfología bifásica, 10–30 ms. Sonido de «pop» sordo y regular."
   },
   fasc:{
     family:"spont", morph:"muap", srcMax:3,
@@ -187,7 +187,7 @@ const CFG = {
     sweep:10, show:{reg:0,nsrc:0,decel:0,burst:0},
     audio:{ms:1.2,hp:520},
     rhythm:"La frecuencia y la amplitud crecen y decrecen JUNTAS de forma cíclica (envolvente automática). Las dos tienen que hacerlo: de ese cambio de tono sale el sonido característico.",
-    morphNote:"Cada potencial tiene forma de fibrilación u onda positiva; lo definitorio es el ritmo creciente-decreciente.",
+    morphNote:"Cada potencial tiene forma de potencial de fibrilación o de onda aguda positiva; lo definitorio es el ritmo creciente-decreciente.",
     clin:"<b>Descarga miotónica.</b> Tren de potenciales cuya frecuencia y amplitud aumentan y disminuyen juntas (waxing-waning): las DOS tienen que hacerlo para llamarla miotónica. Los potenciales individuales van de 10 a 1000 µV y de 15 a 150 Hz. Sonido de «motocicleta acelerando y frenando» o «avión en picada». Miotonía, distrofia miotónica, miopatías."
   },
   crd:{
