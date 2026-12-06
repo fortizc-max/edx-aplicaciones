@@ -98,7 +98,7 @@ th{color:var(--muted);font-weight:600}
     <details>
       <summary>Velocidades — grado «Leve» y Z-compuesto de velocidad</summary>
       <div id="cvRows" style="margin-top:10px"></div>
-      <div class="cut">El grado «Leve» exige enlentecimiento en ≥2 nervios con amplitudes conservadas.</div>
+      <div class="cut">El grado «Leve» exige velocidad de conducción disminuida en ≥2 nervios con amplitudes conservadas.</div>
     </details>
   </div>
 
@@ -108,7 +108,7 @@ th{color:var(--muted);font-weight:600}
   <div class="foot">
     <b>Grado discreto (estadiaje somático de Davies, N0–N3).</b> Cada amplitud se compara con su percentil de Buschbacher
     corregido por edad: &gt;P5 = 0 pt; ≤P5 y &gt;P1 = 1 pt; ≤P1 (≈P3 tabulado) = 2 pt (el sural usa P3 = 4 µV).
-    Grave = CMAP tibial o peroneo ≤P1; Moderado = SNAP sural ≤P1 con motores conservados; Leve = solo enlentecimiento
+    Grave = CMAP tibial o peroneo ≤P1; Moderado = SNAP sural ≤P1 con motores conservados; Leve = solo velocidad de conducción disminuida
     (≥2 nervios) con amplitudes normales; Normal = todo en referencia. <b>Confirmación:</b> ≤P1 en ≥2 nervios, uno el sural.<br><br>
     <b>Z-compuesto (Dunker 2021).</b> Z = (media − valor)/DE de cada medida (amplitud o velocidad bajas → Z positivo);
     el Z-compuesto es el promedio. |Z|&lt;1,65 dentro de referencia; 1,65–2 limítrofe; ≥2 anormal. Calculado con la media y DE de Buschbacher.<br><br>
@@ -269,9 +269,9 @@ const META={
 const RULE={
   grave:'CMAP tibial o peroneo ≤ P1 (pérdida axonal motora).',
   moderado:'SNAP sural ≤ P1 con CMAP motores conservados (pérdida axonal sensitiva distal).',
-  leve:'Amplitudes conservadas con enlentecimiento en ≥2 nervios (disfunción de fibra grande).',
+  leve:'Amplitudes conservadas con velocidad de conducción disminuida en ≥2 nervios (disfunción de fibra grande).',
   normal:'Todos los atributos dentro del intervalo de referencia.',
-  limitrofe:'Anormalidad limitada a un nervio o a valores limítrofes (P1–P5), o enlentecimiento en un solo nervio.',
+  limitrofe:'Anormalidad limitada a un nervio o a valores limítrofes (P1–P5), o velocidad de conducción disminuida en un solo nervio.',
 };
 function render(res,sc,cvAb){
   const out=document.getElementById('out'); const m=META[res.grade];
@@ -287,7 +287,7 @@ function render(res,sc,cvAb){
   out.innerHTML=`<div class="result r-${res.grade}"><h2>${m.t}</h2><p class="sub">${m.sub}</p>
     <div class="why"><b>Regla aplicada:</b> ${RULE[res.grade]}</div><div>${conf}</div>
     <table><thead><tr><th>Nervio</th><th>Valor</th><th>Puntos</th></tr></thead><tbody>${rows}</tbody></table>
-    ${cvAb.length?`<div class="why">Enlentecimiento en: <b>${cvAb.join(', ')}</b></div>`:''}</div>`;
+    ${cvAb.length?`<div class="why">Velocidad de conducción disminuida en: <b>${cvAb.join(', ')}</b></div>`:''}</div>`;
 }
 function renderZ(za,zv){
   const z=document.getElementById('zout');
