@@ -211,8 +211,12 @@ app.addEventListener('change', function(e){ if(e.target.classList.contains('csub
 readDemo();
 
 
-function table(m){
+// Peroneo (EDB) y tibial (AH): la media − 2 DE de la amplitud no discrimina (0,1 mV en el peroneo a los 40–79 años);
+// para su amplitud y su área el límite es el percentil 3 de Buschbacher (decisión del autor, 2026-12-07).
+var P3_KEYS=['peroneo-motor','tibial-motor'];
+function table(m, key){
   var mediaIdx=m.columns.indexOf('Media'), deIdx=m.columns.indexOf('DE'), cutIdx=-1, cutName='';
+  if(P3_KEYS.indexOf(key)>=0 && /amplitud|[áa]rea/i.test(m.name) && m.columns.indexOf('p3')>=0){ cutIdx=m.columns.indexOf('p3'); cutName='Percentil 3 (límite inferior)'; }
   for(var ci=0;ci<m.columns.length;ci++){ if(cutIdx<0 && /Media\s*[-+−–—±]\s*2\s*DE/i.test(m.columns[ci])){cutIdx=ci;cutName=m.columns[ci];} }
   if(cutIdx<0){ for(var cj=0;cj<m.columns.length;cj++){ if(/l[ií]mite/i.test(m.columns[cj])){cutIdx=cj;cutName=m.columns[cj];break;} } }
   var calcHtml='';
@@ -248,7 +252,7 @@ function render(list){
     html += '<summary>'+st.study_label+'</summary>';
     if(st.montaje){ html += '<dl class="mont">'; for(const k in st.montaje){ html += '<dt>'+k+'</dt><dd>'+st.montaje[k]+'</dd>'; } html += '</dl>'; }
     if(st.technique_notes) html += '<div class="tech">'+st.technique_notes+'</div>';
-    st.measures.forEach(m=> html += table(m));
+    st.measures.forEach(m=> html += table(m, st.study_key));
     html += '<div class="ref">'+st.reference+'</div>';
     if(st.reference_primaria) html += '<div class="ref refp">Artículo original de la serie: '+st.reference_primaria+'</div>';
     html += '</details>';
